@@ -3,162 +3,380 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistem Tarayıcı</title>
+<title>vulnscan-auto | Tarama Paneli</title>
 <style>
-    :root {
-        --bg-color: #0d1117; --panel-bg: #161b22; --text-main: #c9d1d9;
-        --text-muted: #8b949e; --border-color: #30363d; --accent: #58a6ff;
-        --accent-hover: #3182ce; --danger: #f85149; --success: #2ea043;
-        --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-        background-color: var(--bg-color); color: var(--text-main); font-family: var(--font-sans);
-        line-height: 1.5; padding: 16px; min-height: 100vh; display: flex; flex-direction: column; gap: 16px;
-    }
-    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
-    .header h1 { font-size: 1.25rem; font-weight: 600; color: #fff; }
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; background: var(--panel-bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); }
-    .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 150px; }
-    .form-group label { font-size: 0.85rem; color: var(--text-muted); }
-    select, button, input {
-        padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color);
-        background: var(--bg-color); color: var(--text-main); font-family: inherit; font-size: 0.9rem; outline: none;
-    }
-    select:focus, input:focus { border-color: var(--accent); }
-    button { cursor: pointer; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    button.primary { background-color: var(--accent); color: #fff; border-color: var(--accent); }
-    button.primary:hover { background-color: var(--accent-hover); }
-    button.danger { background-color: transparent; color: var(--danger); border-color: var(--danger); }
-    button.danger:hover { background: rgba(248, 81, 73, 0.1); }
-    .grid-container { display: grid; grid-template-columns: 1fr; gap: 16px; flex: 1; }
-    @media (min-width: 900px) { .grid-container { grid-template-columns: 300px 1fr; } }
-    .panel { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
-    .panel-header { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-weight: 600; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
-    .log-output { padding: 12px; font-family: var(--font-mono); font-size: 0.8rem; overflow-y: auto; height: 250px; color: var(--text-muted); white-space: pre-wrap; word-break: break-all; }
-    .table-wrapper { overflow-x: auto; flex: 1; max-height: 600px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
-    th { background: var(--bg-color); padding: 10px 16px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; }
-    td { padding: 10px 16px; border-bottom: 1px solid var(--border-color); }
-    tr:hover { background: rgba(255,255,255,0.02); }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
-    .badge-yuksek { background: rgba(248,81,73,0.15); color: var(--danger); }
-    .badge-bilgi { background: rgba(88,166,255,0.15); color: var(--accent); }
+  :root {
+    --bg: #0b0f17; --panel: #111827; --panel-2: #0e1524; --cizgi: #1f2a3d;
+    --metin: #dbe4f0; --soluk: #8b9bb4; --vurgu: #4c9aff; --vurgu-koyu: #2f7ae5;
+    --kritik: #f85149; --yuksek: #ff9e64; --orta: #e3b341; --dusuk: #58a6ff; --bilgi: #8b9bb4;
+    --yesil: #3fb950; --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--metin); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--panel-2); padding: 9px 14px; font-weight: 600; }
+  button:hover { border-color: var(--vurgu); }
+  button.ana { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+  button.ana:hover { background: var(--vurgu-koyu); }
+  button.tehlike { color: var(--kritik); border-color: rgba(248,81,73,.5); background: transparent; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type=text], input[type=password], select {
+    width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--cizgi);
+    background: var(--panel-2); outline: none;
+  }
+  input:focus, select:focus { border-color: var(--vurgu); }
+
+  .giris-katman { position: fixed; inset: 0; background: radial-gradient(1200px 600px at 20% -10%, rgba(76,154,255,.18), transparent), var(--bg); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .giris-kart { width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 14px; padding: 26px; }
+  .giris-kart h1 { font-size: 20px; margin: 0 0 4px; }
+  .giris-kart p { color: var(--soluk); margin: 0 0 18px; }
+  .alan { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .alan label { color: var(--soluk); font-size: 12px; }
+
+  .uygulama { max-width: 1320px; margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .ust { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--cizgi); padding-bottom: 14px; }
+  .ust h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  .ust h1 span { color: var(--vurgu); }
+  .ust-sag { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .durum-noktasi { width: 8px; height: 8px; border-radius: 50%; background: var(--soluk); display: inline-block; margin-right: 6px; }
+  .rozet { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--cizgi); font-size: 12px; font-weight: 600; color: var(--soluk); }
+  .rozet.bagli { color: var(--yesil); border-color: rgba(63,185,80,.45); }
+  .rozet.bagli .durum-noktasi { background: var(--yesil); }
+  .rozet.kopuk { color: var(--kritik); border-color: rgba(248,81,73,.45); }
+
+  .kartlar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .kart { background: var(--panel); border: 1px solid var(--cizgi); border-radius: 12px; padding: 14px 16px; }
+  .kart .etiket { color: var(--soluk); font-size: 12px; }
+  .kart .deger { font-size: 22px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+  .panel { background: var(--panel); border: 1px solid var(--cizgi); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .panel-baslik { padding: 11px 14px; border-bottom: 1px solid var(--cizgi); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 13px; flex-wrap: wrap; }
+  .kontroller { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .kontroller .hedef-alan { flex: 1 1 320px; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
+  .kontroller label { color: var(--soluk); font-size: 12px; }
+  .izgara { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 14px; }
+  .log { font-family: var(--mono); font-size: 12px; padding: 10px 12px; height: 260px; overflow-y: auto; background: var(--panel-2); white-space: pre-wrap; word-break: break-word; }
+  .log .satir { padding: 1px 0; color: var(--soluk); }
+  .log .satir.warn { color: var(--yuksek); }
+  .log .satir.error { color: var(--kritik); }
+  .log .satir.ok { color: var(--yesil); }
+  .modul-liste { height: 260px; overflow-y: auto; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .modul-satir { display: flex; justify-content: space-between; gap: 8px; padding: 5px 6px; border-radius: 6px; font-size: 12px; }
+  .modul-satir:nth-child(odd) { background: rgba(255,255,255,.02); }
+  .modul-satir .ad { font-family: var(--mono); }
+  .durum-tamam { color: var(--yesil); } .durum-hata { color: var(--kritik); }
+  .durum-zaman_asimi { color: var(--yuksek); } .durum-atlandi { color: var(--soluk); }
+  .durum-iptal { color: var(--orta); } .durum-bekliyor { color: var(--soluk); }
+
+  .araclar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .araclar select { width: auto; padding: 6px 10px; }
+  .araclar a { color: var(--vurgu); text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 8px; border: 1px solid var(--cizgi); border-radius: 8px; }
+  .araclar a:hover { border-color: var(--vurgu); }
+  .tablo-sarici { overflow: auto; max-height: 520px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { position: sticky; top: 0; background: var(--panel-2); text-align: left; color: var(--soluk); font-weight: 600; padding: 9px 12px; border-bottom: 1px solid var(--cizgi); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid rgba(31,42,61,.7); vertical-align: top; }
+  td.kanit { color: var(--soluk); max-width: 420px; word-break: break-word; font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; }
+  .onem { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; border: 1px solid; text-transform: uppercase; }
+  .onem.kritik { color: var(--kritik); border-color: rgba(248,81,73,.5); background: rgba(248,81,73,.1); }
+  .onem.yuksek { color: var(--yuksek); border-color: rgba(255,158,100,.5); background: rgba(255,158,100,.1); }
+  .onem.orta { color: var(--orta); border-color: rgba(227,179,65,.5); background: rgba(227,179,65,.1); }
+  .onem.dusuk { color: var(--dusuk); border-color: rgba(88,166,255,.5); background: rgba(88,166,255,.1); }
+  .onem.bilgi { color: var(--bilgi); border-color: rgba(139,155,180,.5); background: rgba(139,155,180,.1); }
+  .bos { color: var(--soluk); text-align: center; padding: 26px; }
+  .gizli { display: none !important; }
+  @media (max-width: 960px) { .izgara { grid-template-columns: 1fr; } .kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
-    <div class="header">
-        <h1>Sistem Tarayıcı</h1>
-        <span class="badge badge-bilgi" id="durumBadge">Bağlantı Bekleniyor</span>
-    </div>
+<div class="giris-katman" id="girisKatman">
+  <form class="giris-kart" id="girisForm">
+    <h1>vulnscan-<span style="color:var(--vurgu)">auto</span></h1>
+    <p>Panele giriş yapın.</p>
+    <div class="alan"><label for="kullanici">Kullanıcı adı</label><input type="text" id="kullanici" autocomplete="username" required></div>
+    <div class="alan"><label for="sifre">Şifre</label><input type="password" id="sifre" autocomplete="current-password" required></div>
+    <div class="alan" id="girisHata" style="color:var(--kritik); display:none;"></div>
+    <button class="ana" type="submit" style="width:100%">Giriş Yap</button>
+  </form>
+</div>
 
-    <div class="controls">
-        <div class="form-group">
-            <label>Hedef URL (Boş bırakılırsa otomatik arar)</label>
-            <input type="text" id="hedefUrl" placeholder="http://example.com">
-        </div>
-        <div class="form-group" style="justify-content: flex-end; flex-direction: row; align-items: center; gap: 8px;">
-            <button class="primary" onclick="taramaBaslat()">Başlat</button>
-            <button class="danger" onclick="taramaIptal()">İptal</button>
-        </div>
+<div class="uygulama gizli" id="uygulama">
+  <div class="ust">
+    <h1>vulnscan-<span>auto</span> <small style="color:var(--soluk);font-weight:400">&middot; tarama paneli</small></h1>
+    <div class="ust-sag">
+      <span class="rozet" id="wsRozet"><span class="durum-noktasi"></span><span id="wsMetin">Bağlanıyor</span></span>
+      <span class="rozet" id="kullaniciRozet">-</span>
+      <button type="button" id="cikisBtn">Çıkış</button>
     </div>
+  </div>
 
-    <div class="grid-container">
-        <div class="panel">
-            <div class="panel-header">
-                <span>Canlı Log</span>
-                <button class="danger" style="padding: 2px 8px; font-size: 0.7rem;" onclick="document.getElementById('log').innerHTML=''">Temizle</button>
-            </div>
-            <div class="log-output" id="log">Sistem hazır...</div>
-        </div>
+  <div class="kartlar">
+    <div class="kart"><div class="etiket">Durum</div><div class="deger" id="kartDurum">-</div></div>
+    <div class="kart"><div class="etiket">Hedef</div><div class="deger" id="kartHedef">0 / 0</div></div>
+    <div class="kart"><div class="etiket">Bulgu</div><div class="deger" id="kartBulgu">0</div></div>
+    <div class="kart"><div class="etiket">Aktif hedef</div><div class="deger" id="kartAktif" style="font-size:14px;word-break:break-all">-</div></div>
+  </div>
 
-        <div class="panel">
-            <div class="panel-header">
-                <span>Sonuçlar</span>
-                <a href="/api/report/csv" style="font-size: 0.8rem;">CSV İndir</a>
-            </div>
-            <div class="table-wrapper">
-                <table id="tablo">
-                    <thead>
-                        <tr><th>Hedef</th><th>Modül</th><th>Bulgu</th><th>İşlem</th></tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
+  <div class="panel">
+    <div class="panel-baslik">Yeni Tarama</div>
+    <div style="padding:14px">
+      <div class="kontroller">
+        <div class="hedef-alan">
+          <label for="hedefUrl">Hedef URL (birden fazla için virgül veya satır)</label>
+          <input type="text" id="hedefUrl" placeholder="https://example.com">
         </div>
+        <button class="ana" id="baslatBtn">Başlat</button>
+        <button class="tehlike" id="iptalBtn" disabled>İptal</button>
+      </div>
     </div>
+  </div>
+
+  <div class="izgara">
+    <div class="panel">
+      <div class="panel-baslik">Canlı Log <button type="button" id="logTemizle" style="padding:4px 10px;font-size:12px">Temizle</button></div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-baslik">Modül Durumları</div>
+      <div class="modul-liste" id="modulListe"><div class="bos">Henüz veri yok</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-baslik">
+      <span>Sonuçlar</span>
+      <div class="araclar">
+        <select id="filtre" title="Önem filtresi">
+          <option value="tumu">Tümü</option>
+          <option value="kritik">Kritik</option>
+          <option value="yuksek">Yüksek</option>
+          <option value="orta">Orta</option>
+          <option value="dusuk">Düşük</option>
+          <option value="bilgi">Bilgi</option>
+        </select>
+        <a href="/api/report/json" target="_blank" rel="noopener">JSON</a>
+        <a href="/api/report/csv">CSV</a>
+        <a href="/api/report/html" target="_blank" rel="noopener">HTML</a>
+      </div>
+    </div>
+    <div class="tablo-sarici">
+      <table>
+        <thead><tr><th>Zaman</th><th>Hedef</th><th>Modül</th><th>Önem</th><th>Bulgu</th><th>Kanıt</th></tr></thead>
+        <tbody id="tabloGövde"><tr><td colspan="6" class="bos">Henüz bulgu yok</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
 <script>
-    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-    const ws = new WebSocket(proto + location.host + '/ws');
-    const logEl = document.getElementById('log');
-    const tabloEl = document.getElementById('tablo').getElementsByTagName('tbody')[0];
-    const durumBadge = document.getElementById('durumBadge');
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  let ws = null, wsDeneme = 0, wsZaman = null;
+  let bulgular = [];
+  let modulDurumlari = {};
+  let motorDurum = null;
 
-    ws.onopen = () => {
-        durumBadge.textContent = "Bağlı";
-        durumBadge.style.background = "rgba(46,160,67,0.15)";
-        durumBadge.style.color = "var(--success)";
-        logEl.textContent += "\n[+] WebSocket bağlantısı kuruldu.";
-    };
+  function metin(el, deger) { el.textContent = deger == null ? "" : String(deger); }
 
+  function logYaz(mesaj, seviye) {
+    const kutu = $("log");
+    const satir = document.createElement("div");
+    satir.className = "satir " + (seviye || "info");
+    const saat = new Date().toLocaleTimeString("tr-TR");
+    satir.textContent = "[" + saat + "] " + mesaj;
+    kutu.appendChild(satir);
+    while (kutu.children.length > 500) kutu.removeChild(kutu.firstChild);
+    kutu.scrollTop = kutu.scrollHeight;
+  }
+
+  function onemSirasi(onem) { return ["kritik","yuksek","orta","dusuk","bilgi"].indexOf(onem); }
+
+  function tabloCiz() {
+    const govde = $("tabloGövde");
+    const filtre = $("filtre").value;
+    const liste = bulgular.filter(b => filtre === "tumu" || b.onem === filtre);
+    govde.replaceChildren();
+    if (!liste.length) {
+      const tr = document.createElement("tr"); const td = document.createElement("td");
+      td.colSpan = 6; td.className = "bos"; td.textContent = "Henüz bulgu yok";
+      tr.appendChild(td); govde.appendChild(tr); return;
+    }
+    for (const b of liste) {
+      const tr = document.createElement("tr");
+      const tdZaman = document.createElement("td"); metin(tdZaman, (b.zaman || "").slice(11, 19));
+      const tdHedef = document.createElement("td"); metin(tdHedef, b.hedef || "");
+      const tdModul = document.createElement("td"); metin(tdModul, b.modul || "");
+      const tdOnem = document.createElement("td");
+      const rozet = document.createElement("span"); rozet.className = "onem " + (b.onem || "bilgi"); metin(rozet, b.onem || "bilgi");
+      tdOnem.appendChild(rozet);
+      const tdBulgu = document.createElement("td"); metin(tdBulgu, b.bulgu || "");
+      const tdKanit = document.createElement("td"); tdKanit.className = "kanit"; metin(tdKanit, b.kanit || "");
+      tr.append(tdZaman, tdHedef, tdModul, tdOnem, tdBulgu, tdKanit);
+      govde.appendChild(tr);
+    }
+  }
+
+  function bulguEkle(b) {
+    bulgular.unshift(b);
+    if (bulgular.length > 500) bulgular.length = 500;
+    tabloCiz();
+  }
+
+  function modulCiz() {
+    const kutu = $("modulListe");
+    const adlar = Object.keys(modulDurumlari);
+    kutu.replaceChildren();
+    if (!adlar.length) {
+      const bos = document.createElement("div"); bos.className = "bos"; bos.textContent = "Henüz veri yok";
+      kutu.appendChild(bos); return;
+    }
+    adlar.sort();
+    for (const ad of adlar) {
+      const d = modulDurumlari[ad];
+      const satir = document.createElement("div"); satir.className = "modul-satir";
+      const sol = document.createElement("span"); sol.className = "ad"; metin(sol, ad);
+      const sag = document.createElement("span"); sag.className = "durum-" + (d.durum || "bekliyor");
+      metin(sag, d.durum === "atlandi" ? "atlandı" : (d.durum || "bekliyor") + (d.sure_ms ? " · " + d.sure_ms + "ms" : ""));
+      satir.title = d.mesaj || "";
+      satir.append(sol, sag); kutu.appendChild(satir);
+    }
+  }
+
+  function durumCiz(d) {
+    if (!d) return;
+    motorDurum = d;
+    metin($("kartDurum"), d.calisiyor ? "Çalışıyor" : (d.durum === "tamam" ? "Tamamlandı" : d.durum === "iptal" ? "İptal edildi" : d.durum === "hata" ? "Hata" : "Bekliyor"));
+    metin($("kartHedef"), (d.hedef_sira || 0) + " / " + (d.hedef_sayisi || 0));
+    metin($("kartBulgu"), d.bulgu_sayisi || 0);
+    metin($("kartAktif"), d.hedef || "-");
+    $("baslatBtn").disabled = !!d.calisiyor;
+    $("iptalBtn").disabled = !d.calisiyor;
+  }
+
+  function wsDurum(metin2, sinif) {
+    $("wsRozet").className = "rozet " + (sinif || "");
+    metin($("wsMetin"), metin2);
+  }
+
+  async function api(yol, secenek) {
+    const yanit = await fetch(yol, Object.assign({ credentials: "same-origin", headers: { "Content-Type": "application/json" } }, secenek || {}));
+    if (yanit.status === 401) { girisGoster(); throw new Error("yetkisiz"); }
+    let veri = null;
+    try { veri = await yanit.json(); } catch (e) { veri = null; }
+    if (!yanit.ok) throw new Error((veri && veri.detail) || ("HTTP " + yanit.status));
+    return veri;
+  }
+
+  function girisGoster() {
+    $("girisKatman").classList.remove("gizli");
+    $("uygulama").classList.add("gizli");
+    if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+  }
+
+  function uygulamaGoster(kullanici) {
+    $("girisKatman").classList.add("gizli");
+    $("uygulama").classList.remove("gizli");
+    metin($("kullaniciRozet"), kullanici || "oturum");
+    wsBaglan();
+    durumYenile();
+  }
+
+  async function durumYenile() {
+    try {
+      const veri = await api("/api/durum");
+      durumCiz(veri.motor);
+      if (Array.isArray(veri.bulgular)) { bulgular = veri.bulgular.slice().reverse(); tabloCiz(); }
+      modulDurumlari = {};
+      for (const d of (veri.modul_durumlari || [])) {
+        if (!modulDurumlari[d.modul]) modulDurumlari[d.modul] = d;
+      }
+      modulCiz();
+    } catch (e) { /* oturum yoksa giriş ekranı açılır */ }
+  }
+
+  function wsBaglan() {
+    if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+    const proto = location.protocol === "https:" ? "wss://" : "ws://";
+    wsDurum("Bağlanıyor", "");
+    ws = new WebSocket(proto + location.host + "/ws");
+    ws.onopen = () => { wsDeneme = 0; wsDurum("Bağlı", "bagli"); };
     ws.onclose = () => {
-        durumBadge.textContent = "Bağlantı Kesildi";
-        durumBadge.className = "badge badge-yuksek";
-        logEl.textContent += "\n[-] WebSocket bağlantısı koptu.";
+      ws = null; wsDurum("Koptu, yeniden bağlanıyor", "kopuk");
+      const bekle = Math.min(15000, 1000 * Math.pow(2, wsDeneme++));
+      clearTimeout(wsZaman);
+      wsZaman = setTimeout(() => { if (!$("uygulama").classList.contains("gizli")) wsBaglan(); }, bekle);
     };
-
-    ws.onmessage = (e) => {
-        try {
-            const data = JSON.parse(e.data);
-            if (data.tip === 'log') {
-                logEl.textContent += `\n[${new Date().toLocaleTimeString()}] ${data.mesaj}`;
-                logEl.scrollTop = logEl.scrollHeight;
-            } else if (data.tip === 'tamam') {
-                logEl.textContent += `\n[${new Date().toLocaleTimeString()}] [✔] Tamamlandı: ${data.hedef}`;
-                logEl.scrollTop = logEl.scrollHeight;
-            } else if (data.tip === 'bulgu') {
-                logEl.textContent += `\n[${new Date().toLocaleTimeString()}] [!] Bulgu: ${data.modul} -> ${data.bulgu}`;
-                logEl.scrollTop = logEl.scrollHeight;
-                
-                const row = tabloEl.insertRow(0);
-                row.innerHTML = `
-                    <td>${data.hedef}</td>
-                    <td>${data.modul}</td>
-                    <td>${data.bulgu}</td>
-                    <td><a href="${data.hedef}" target="_blank">Aç</a></td>
-                `;
-            }
-        } catch (err) { console.error(err); }
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+    ws.onmessage = (olay) => {
+      let m; try { m = JSON.parse(olay.data); } catch (e) { return; }
+      if (m.tip === "durum") {
+        durumCiz(m.durum);
+      } else if (m.tip === "bulgular") {
+        bulgular = (m.bulgular || []).slice().reverse(); tabloCiz(); durumYenile();
+      } else if (m.tip === "modul_durumlari") {
+        modulDurumlari = {};
+        for (const d of (m.durumlar || [])) if (!modulDurumlari[d.modul]) modulDurumlari[d.modul] = d;
+        modulCiz();
+      } else if (m.tip === "tarama_basladi") {
+        bulgular = []; tabloCiz(); modulDurumlari = {}; $("modulListe").replaceChildren();
+        durumCiz(m.durum); logYaz("Tarama başlatıldı: " + (m.hedefler || []).join(", "), "ok");
+      } else if (m.tip === "log") {
+        logYaz(m.mesaj || "", m.seviye || "info");
+      } else if (m.tip === "bulgu") {
+        bulguEkle(m);
+        if ((m.onem || "bilgi") !== "bilgi") logYaz("[!] " + m.modul + " · " + m.bulgu, "warn");
+        if (motorDurum) { motorDurum.bulgu_sayisi = bulgular.filter(b => b.tip !== "bilgi" && b.bulgu_tipi !== "bilgi").length; metin($("kartBulgu"), motorDurum.bulgu_sayisi); }
+      } else if (m.tip === "modul_durumu") {
+        modulDurumlari[m.modul] = { modul: m.modul, durum: m.durum, mesaj: m.mesaj, sure_ms: m.sure_ms };
+        modulCiz();
+      } else if (m.tip === "tamam") {
+        logYaz("Hedef tamamlandı: " + m.hedef, "ok");
+      } else if (m.tip === "tarama_bitti") {
+        logYaz("Tarama bitti: " + m.durum, m.durum === "tamam" ? "ok" : "warn");
+        durumYenile();
+      }
     };
+  }
 
-    function taramaBaslat() {
-        const hedef = document.getElementById('hedefUrl').value.trim();
-        tabloEl.innerHTML = "";
-        
-        const bodyData = hedef ? { hedefler: [hedef] } : {}; // Boşsa otomatik keşif çalışır
-        
-        logEl.textContent += `\n\n[*] Tarama başlatılıyor...`;
-        
-        fetch('/api/scan', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(bodyData)
-        }).then(res => res.json())
-          .then(data => {
-              if (data.durum !== "baslatildi") logEl.textContent += `\n[!] Hata: ${JSON.stringify(data)}`;
-          }).catch(err => logEl.textContent += `\n[!] Ağ hatası: ${err.message}`);
+  $("girisForm").addEventListener("submit", async (olay) => {
+    olay.preventDefault();
+    const hataKutu = $("girisHata"); hataKutu.style.display = "none";
+    try {
+      const veri = await api("/api/login", { method: "POST", body: JSON.stringify({ kullanici: $("kullanici").value.trim(), sifre: $("sifre").value }) });
+      uygulamaGoster(veri.kullanici);
+    } catch (e) {
+      metin(hataKutu, e.message === "yetkisiz" ? "Kullanıcı adı veya şifre hatalı" : e.message);
+      hataKutu.style.display = "block";
     }
+  });
 
-    function taramaIptal() {
-        fetch('/api/scan/iptal', { method: 'POST' }).then(() => {
-            logEl.textContent += `\n[*] İptal isteği gönderildi.`;
-            logEl.scrollTop = logEl.scrollHeight;
-        });
-    }
+  $("cikisBtn").addEventListener("click", async () => {
+    try { await api("/api/logout", { method: "POST" }); } catch (e) {}
+    girisGoster();
+  });
+
+  $("baslatBtn").addEventListener("click", async () => {
+    const ham = $("hedefUrl").value.trim();
+    const hedefler = ham ? ham.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean) : null;
+    try {
+      await api("/api/scan", { method: "POST", body: JSON.stringify({ hedefler }) });
+    } catch (e) { logYaz("Hata: " + e.message, "error"); }
+  });
+
+  $("iptalBtn").addEventListener("click", async () => {
+    try {
+      const veri = await api("/api/scan/iptal", { method: "POST" });
+      logYaz(veri.durum === "calisan_tarama_yok" ? "Çalışan tarama yok" : "İptal istendi, etkin modüller kesiliyor", "warn");
+    } catch (e) { logYaz("Hata: " + e.message, "error"); }
+  });
+
+  $("logTemizle").addEventListener("click", () => { $("log").replaceChildren(); });
+  $("filtre").addEventListener("change", tabloCiz);
+
+  durumYenile();
+})();
 </script>
 </body>
 </html>
