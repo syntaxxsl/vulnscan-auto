@@ -2,7 +2,7 @@
 
 Çok kiracılı, kimlik doğrulamalı güvenlik tarama ve bulgu yönetim platformu. FastAPI + SQLAlchemy (SQLite/PostgreSQL) + tek sayfa web arayüzü + CLI.
 
-> **Yetki:** Yalnızca sahibi olduğunuz veya yazılı izin aldığınız sistemleri test edin. Modüller hedefe standart HTTP/TCP/DNS istekleri gönderir ve herkese açık kaynakları sorgular. Kapsam listeleri (izinli/yasaklı) ve kapsam dışı işaretleme ile yanlış hedefe istek gitmesini engelleyebilirsiniz. Sömürü (exploit), kalıcılık, veri sızdırma ve hizmet dışı bırakma (DoS) modülleri yoktur.
+> **Yetki:** Yalnızca sahibi olduğunuz veya yazılı izin aldığınız sistemleri test edin. Modüller hedefe standart HTTP/TCP/DNS istekleri gönderir ve herkese açık kaynakları sorgular. Kapsam listeleri (izinli/yasaklı) ve kapsam dışı işaretleme ile yanlış hedefe istek gitmesini engelleyebilirsiniz. Sömürü (exploit), kalıcılık, veri sızdırma ve hizmet dışı bırakma (DoS) modülleri yoktur; `sqli`, `xss`, `ssrf` modülleri yalnızca zararsız tespit yapar.
 
 ## Hızlı başlangıç
 
@@ -59,9 +59,9 @@ Diğer ayarlar (`config.yaml`): eşzamanlılık, zaman aşımları, port listesi
 - Tarama profilleri (mod + modül seçimi)
 - Zamanlanmış taramalar (dakika aralığıyla)
 
-**Tarama motoru ve modüller (14 yerleşik + eklentiler)**
+**Tarama motoru ve modüller (18 yerleşik + eklentiler)**
 - Pasif: `dns` (kayıtlar + gerçek AXFR), `tls` (sertifika, kalan gün, zayıf protokol), `whois`, `ct` (crt.sh), `asn` (Team Cymru), `hibp` (alan adı ihlalleri), `cloud` (S3 öbek adları + CNAME bulut tespiti)
-- Kapsam gerektiren: `headers` (güvenlik başlıkları), `subdomain` (CT + sözlük çözümleme), `port` (TCP bağlantı taraması), `ad` (LDAP/LDAPS/Kerberos portları + anonim LDAP bağlaması), `iot` (MQTT anonim bağlantı, telnet banner'ı, RTSP), `mobil` (assetlinks.json + apple-app-site-association), `wireless` (UniFi/Omada denetleyici portları ve giriş sayfası; radyo taraması yapmaz)
+- Kapsam gerektiren: `headers` (güvenlik başlıkları), `subdomain` (CT + sözlük çözümleme), `port` (TCP bağlantı taraması), `ad` (LDAP/LDAPS/Kerberos portları + anonim LDAP bağlaması), `iot` (MQTT anonim bağlantı, telnet banner'ı, RTSP), `mobil` (assetlinks.json + apple-app-site-association), `wireless` (UniFi/Omada denetleyici portları ve giriş sayfası; radyo taraması yapmaz), `sqli` (hata tabanlı ve mantıksal SQL enjeksiyonu şüphesi; tırnak + `1=1`/`1=2` karşılaştırması, veri çekmez), `xss` (yansıyan XSS şüphesi; işaretleyici + çalışmayan `<vktx>` etiketi, betik çalıştırmaz), `ssrf` (URL benzeri parametrelerde ad getirme hatası arayarak SSRF şüphesi). Üçü de yalnızca URL sorgu parametreleri ve GET formlarını dener; POST formlarına dokunmaz, istek sayısını sınırlar.
 - Eklenti sistemi: `eklentiler/` klasöründeki `.py` dosyaları (veya `VEKTOR_PLUGIN_DIR`) açılışta modül olarak yüklenir; örnek: `robots` (`robots.txt` + `security.txt` denetimi)
 - Modül başına zaman aşımı, eşzamanlılık sınırı, hata izolasyonu, iptal
 - Modül açma/kapama ve öncelik ayarı (panelden, sonraki taramada geçerli)
@@ -153,7 +153,7 @@ pytest
 ## Mimari notu ve bilinen sınırlar
 
 - Tek süreçte asyncio görevleri + outbox döngüsü + zamanlayıcı çalışır. Celery/RabbitMQ/MinIO/Kubernetes kullanılmaz; yatay ölçek için görevleri ayrı işçilere taşımak gerekir.
-- Sömürü (SQLi/XSS/SSRF istismarı yazma), kalıcılık, yanal hareket, veri sızdırma, hizmet dışı bırakma (DoS), kimlik bilgisi kırma modülleri yoktur; bunlar etik sınır dışında bırakılmıştır.
+- Sömürü (SQLi/XSS/SSRF istismarı yazma), kalıcılık, yanal hareket, veri sızdırma, hizmet dışı bırakma (DoS), kimlik bilgisi kırma modülleri yoktur; bunlar etik sınır dışında bırakılmıştır. `sqli`, `xss`, `ssrf` yalnızca tespit yapar: veri çekmez, sorgu yığmaz, betik veya olay işleyici göndermez, gecikme tabanlı test yapmaz, POST formlarına dokunmaz.
 - Kablosuz modülü radyo seviyesinde tarama yapmaz (sunucunun telsizi yoktur); internetten görünen denetleyici portlarını/arayüzlerini denetler. Mobil modülü uygulama paketi (APK/IPA) analiz etmez; derin bağlantı dosyalarını denetler. AD modülü anonim LDAP bağlaması ve port denetimiyle sınırlıdır; parola/kimlik kırma yapmaz.
 - PDF raporu harici kütüphane kullanmaz; Turkce karakterler ASCII'ye sadeleştirilir. Rapor imzası RSA-PSS-SHA256'dır; imzalama anahtarı sunucuda (`data/anahtarlar/rapor_imza.pem`) tutulur ve yedeklenmelidir.
 - SSRF koruması her bağlantıda ad çözümlemesini denetler (`GuvenliCozucu`, doğrulanmış IP'ye TCP bağlantısı); proxy kullanılırken hedef doğrulaması çözümleme anında yapılır. Tam güvence için ağ seviyesinde çıkış filtresi önerilir.

@@ -15,7 +15,8 @@ def test_tum_moduller_ve_eklenti_yuklendi():
 
     moduller = modulleri_al()
     for ad in ("dns", "tls", "whois", "ct", "asn", "hibp", "headers", "subdomain", "port",
-               "cloud", "ad", "iot", "mobil", "wireless", "robots"):
+               "cloud", "ad", "iot", "mobil", "wireless", "robots",
+               "sqli", "xss", "ssrf"):
         assert ad in moduller, ad
     assert eklenti_sayisi() >= 1
     assert modul_bilgisi(moduller["robots"])["eklenti"] is True
