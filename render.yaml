@@ -1,8 +1,37 @@
 services:
   - type: web
-    name: zafiyet-tarayici
-    env: python
+    name: vulnscan-auto
+    runtime: python
+    plan: starter
+    region: oregon
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
-    plan: free
+    healthCheckPath: /healthz
     autoDeploy: true
+    disk:
+      name: disk
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASS
+        sync: false
+      - key: API_TOKEN
+        sync: false
+      - key: PROXY
+        sync: false
+      - key: TOR_PROXY
+        sync: false
+      - key: TG_TOKEN
+        sync: false
+      - key: TG_CHAT
+        sync: false
+      - key: TG_GROUP_CHAT
+        sync: false
+      - key: OPENAI_KEY
+        sync: false
+      - key: PROXY_ZORUNLU
+        value: "false"
