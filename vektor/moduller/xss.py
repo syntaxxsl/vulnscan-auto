@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import secrets
 
-from ._web import baglam_ozeti, form_noktalari, nokta_url, url_noktalari
+from ._web import baglanti_noktalari, form_noktalari, nokta_url, url_noktalari
 
 MODUL_ADI = "xss"
 BASLIK = "Yansıyan XSS tespiti (zararsız)"
@@ -33,6 +33,7 @@ async def calistir(hedef, ctx):
     except Exception:
         sayfa = None
     noktalar += form_noktalari(sayfa, hedef)
+    noktalar += baglanti_noktalari(sayfa, hedef)
     gorulen = set()
     tekil = []
     for n in noktalar:

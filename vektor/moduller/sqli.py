@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from ._web import baglam_ozeti, fark_orani, form_noktalari, normalize, nokta_url, url_noktalari
+from ._web import baglanti_noktalari, baglam_ozeti, fark_orani, form_noktalari, normalize, nokta_url, url_noktalari
 
 MODUL_ADI = "sqli"
 BASLIK = "SQL enjeksiyonu tespiti (zararsız)"
@@ -41,6 +41,7 @@ async def calistir(hedef, ctx):
     except Exception:
         sayfa = None
     noktalar += form_noktalari(sayfa, hedef)
+    noktalar += baglanti_noktalari(sayfa, hedef)
     # aynı taban + parametre ikilisini bir kez dene
     gorulen = set()
     tekil = []

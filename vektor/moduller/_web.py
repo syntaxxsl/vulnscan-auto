@@ -11,6 +11,24 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 ATLANAN_GIRDILER = {"submit", "button", "reset", "image", "file", "checkbox", "radio", "password"}
 _UZUN_TOKEN = re.compile(r"[A-Za-z0-9_\-+/=]{20,}")
+# Durum değiştirebilecek bağlantı/parametre adları taranmaz.
+RISKLI_ADLAR = re.compile(
+    r"(sil|delete|remove|logout|signout|cikis|çıkış|iptal|cancel|onayla|execute|exec|cmd|shell|upload|yukle|admin|parola|password|sifre|şifre)",
+    re.I,
+)
+
+
+class _BaglantiToplayici(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.baglantilar: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        href = dict(attrs).get("href") or ""
+        if href:
+            self.baglantilar.append(href)
 
 
 class _FormToplayici(HTMLParser):
@@ -103,6 +121,37 @@ def form_noktalari(yanit, hedef: str, form_siniri: int = 3, param_siniri: int = 
             noktalar.append({"taban": taban, "parametre": ad, "deger": deger, "kaynak": "form"})
         if len(toplayici.formlar) > form_siniri and toplayici.formlar.index(form) >= form_siniri:
             break
+    return noktalar
+
+
+def baglanti_noktalari(yanit, hedef: str, param_siniri: int = 6, baglanti_siniri: int = 8) -> list[dict]:
+    """Sayfadaki aynı alan adına giden ve sorgu parametresi taşıyan bağlantıları döndürür."""
+    if yanit is None or "html" not in yanit.baslik("content-type", "").lower():
+        return []
+    toplayici = _BaglantiToplayici()
+    try:
+        toplayici.feed(yanit.metin[:400_000])
+    except Exception:
+        return []
+    host = (urlsplit(hedef).hostname or "").lower()
+    noktalar: list[dict] = []
+    gorulen: set[str] = set()
+    for href in toplayici.baglantilar[:baglanti_siniri]:
+        if len(noktalar) >= param_siniri:
+            break
+        if href.startswith(("#", "mailto:", "javascript:", "tel:")) or RISKLI_ADLAR.search(href):
+            continue
+        tam = urljoin(hedef, href)
+        parca = urlsplit(tam)
+        if parca.scheme not in ("http", "https") or (parca.hostname or "").lower() != host:
+            continue
+        for ad, deger in parse_qsl(parca.query, keep_blank_values=True):
+            if not ad or ad in gorulen or RISKLI_ADLAR.search(ad):
+                continue
+            gorulen.add(ad)
+            noktalar.append({"taban": tam, "parametre": ad, "deger": deger, "kaynak": "bağlantı"})
+            if len(noktalar) >= param_siniri:
+                break
     return noktalar
 
 

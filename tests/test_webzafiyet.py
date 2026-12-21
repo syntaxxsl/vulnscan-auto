@@ -63,6 +63,9 @@ class ZafiyetHedefi(BaseHTTPRequestHandler):
             return "<html><body>Icerik yuklendi.</body></html>"
         if yol == "/temiz":
             return f"<html><body>Sonuc: {escape(q.get('q', ''))}</body></html>"
+        if yol == "/baglantili":
+            return ("<html><body><a href='/sqli?id=1'>Detay</a>"
+                    "<a href='/sil?delete=1'>Sil</a></body></html>")
         return "bulunamadi"
 
     def log_message(self, *args):
@@ -120,6 +123,13 @@ def test_sqli_hata_tabanli_ve_mantiksal(zafiyet_hedefi, ayar):
     assert bulgular[0]["severity"] == "medium" and "mantıksal" in bulgular[0]["title"]
 
     assert _calistir("sqli", f"{zafiyet_hedefi}/temiz?q=merhaba", ayar) == []
+
+
+def test_sqli_sayfa_baglantisi_ve_riskli_baglanti_atlanir(zafiyet_hedefi, ayar):
+    bulgular = _calistir("sqli", f"{zafiyet_hedefi}/baglantili", ayar)
+    assert len(bulgular) == 1
+    assert "id parametresi" in bulgular[0]["title"] and "bağlantı" in bulgular[0]["evidence_text"]
+    assert all("delete" not in b["title"] and "delete" not in b["evidence_text"] for b in bulgular)
 
 
 def test_sqli_get_formu(zafiyet_hedefi, ayar):

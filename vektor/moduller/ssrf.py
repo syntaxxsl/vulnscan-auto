@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from ._web import baglam_ozeti, fark_orani, form_noktalari, normalize, nokta_url, url_noktalari
+from ._web import baglanti_noktalari, baglam_ozeti, fark_orani, form_noktalari, normalize, nokta_url, url_noktalari
 
 MODUL_ADI = "ssrf"
 BASLIK = "SSRF şüphesi tespiti (zararsız)"
@@ -53,6 +53,7 @@ async def calistir(hedef, ctx):
     except Exception:
         sayfa = None
     noktalar += form_noktalari(sayfa, hedef, nokta_siniri=30)
+    noktalar += baglanti_noktalari(sayfa, hedef, param_siniri=30)
     gorulen = set()
     adaylar = []
     for n in noktalar:
