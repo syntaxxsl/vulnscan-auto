@@ -1,11 +1,28 @@
 # -*- coding: utf-8 -*-
-MODUL_ADI = "cve"; KATEGORI = "ag"
-async def calistir(hedef, session, ws):
-    from cekirdek.db import db_yaz
+MODUL_ADI = "cve"
+KATEGORI = "ag"
+ONCELIK = 20
+ACIKLAMA = "Server başlığındaki Apache sürümünü bilinen CVE ile karşılaştırır"
+
+from cekirdek.istemci import IstekHatasi
+
+ZAFIYETLI = {
+    "Apache/2.4.49": "CVE-2021-41773 (Apache 2.4.49 path traversal)",
+    "Apache/2.4.50": "CVE-2021-42013 (Apache 2.4.50 path traversal)",
+}
+
+
+async def calistir(hedef, ctx):
     try:
-        async with session.get(hedef, timeout=5) as r:
-            srv = r.headers.get("Server","")
-            if "Apache/2.4.49" in srv or "Apache/2.4.50" in srv:
-                db_yaz(hedef, MODUL_ADI, KATEGORI, "CVE-2021-41773 Path Traversal", srv, "kritik")
-                await ws.yayinla({"tip":"bulgu","hedef":hedef,"modul":MODUL_ADI,"bulgu":"CVE-2021-41773"})
-    except: pass
+        yanit = await ctx.sayfa()
+    except IstekHatasi as hata:
+        ctx.log.warning("Ana sayfa alınamadı: %s", hata)
+        return
+    sunucu = yanit.baslik("server")
+    for surum, cve in ZAFIYETLI.items():
+        if surum in sunucu:
+            await ctx.bulgu(
+                f"Bilinen zafiyetli sunucu sürümü: {cve}",
+                kanit=f"Server: {sunucu}",
+                onem="kritik",
+            )

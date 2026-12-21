@@ -1,52 +1,83 @@
 # -*- coding: utf-8 -*-
-import aiohttp
+MODUL_ADI = "kesif"
+KATEGORI = "kesif"
+ONCELIK = 30
+ACIKLAMA = "Hedefin tarama listesine alındığını kaydeder; otomatik keşif fonksiyonunu içerir"
+
 import re
 import urllib.parse
 
-MODUL_ADI = "kesif"
-KATEGORI = "kesif"
+import aiohttp
 
-# Açık siteleri bulmak için DuckDuckGo HTML arama sorguları
-ARAMA_SORGULARI = [
-    "inurl:admin.php",
-    "inurl:.env",
-    "inurl:wp-content",
-    "inurl:backup.sql"
-]
+from cekirdek.istemci import VARSAYILAN_UA, geri_cekilme_suresi
 
-async def osint_hedef_listesi():
-    hedefler = set()
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-    
-    async with aiohttp.ClientSession(headers=headers) as session:
-        for sorgu in ARAMA_SORGULARI:
-            url = f"https://html.duckduckgo.com/html/?q={urllib.parse.quote(sorgu)}"
-            try:
-                async with session.get(url, timeout=10) as r:
-                    if r.status == 200:
-                        html = await r.text()
-                        # DuckDuckGo sonuç linklerini ayıkla
-                        linkler = re.findall(r'class="result__url" href="([^"]+)"', html)
-                        for link in linkler:
-                            # DuckDuckGo yönlendirme linklerini temizle
-                            if "uddg=" in link:
-                                link = urllib.parse.unquote(link.split("uddg=")[1].split("&")[0])
-                            
-                            if link.startswith("http"):
-                                # Sadece ana domaini al (alt dizinleri temizle)
-                                parsed = urllib.parse.urlparse(link)
-                                domain_url = f"{parsed.scheme}://{parsed.netloc}"
-                                hedefler.add(domain_url)
-            except Exception as e:
-                print(f"[KESIF HATASI] {sorgu}: {e}")
+BAGLANTI_KALIBI = re.compile(r'href="([^"]+)"')
+VARSAYILAN_SORGULAR = [".env dosya", "admin panel", "backup.sql", "wp-content"]
 
-    # Eğer hiç sonuç bulunamazsa test listesine dön
-    if not hedefler:
-        return ["http://testphp.vulnweb.com", "http://example.com"]
-        
-    return list(hedefler)[:5]  # Test için ilk 5 siteyi döndür
 
-async def calistir(hedef, session, ws):
-    from cekirdek.db import db_yaz
-    db_yaz(hedef, MODUL_ADI, KATEGORI, "Hedef listeye alindi", "", "bilgi")
-    await ws.yayinla({"tip": "bulgu", "hedef": hedef, "modul": MODUL_ADI, "bulgu": "Hedef listeye eklendi"})
+async def calistir(hedef, ctx):
+    await ctx.bulgu(
+        "Hedef tarama listesine alındı",
+        kanit=f"Hedef: {hedef}",
+        onem="bilgi",
+        tip="bilgi",
+    )
+
+
+def _sonuc_linkleri(html: str):
+    """DuckDuckGo HTML sonuç sayfasından hedef bağlantılarını ayıklar."""
+    hedefler = []
+    for ham in BAGLANTI_KALIBI.findall(html):
+        aday = ham
+        if "uddg=" in aday:
+            parcali = urllib.parse.urlsplit(aday)
+            degerler = urllib.parse.parse_qs(parcali.query).get("uddg")
+            if not degerler:
+                continue
+            aday = degerler[0]
+        elif aday.startswith("//"):
+            aday = "https:" + aday
+        if not aday.startswith(("http://", "https://")):
+            continue
+        parca = urllib.parse.urlsplit(aday)
+        if not parca.netloc or "duckduckgo.com" in parca.netloc:
+            continue
+        kok = f"{parca.scheme}://{parca.netloc}"
+        if kok not in hedefler:
+            hedefler.append(kok)
+    return hedefler
+
+
+async def hedefleri_kesfet(ayar, log):
+    """DuckDuckGo aramalarından hedef listesi üretir. Sonuç yoksa boş liste döner."""
+    sorgular = ayar.kesif_sorgulari or VARSAYILAN_SORGULAR
+    hedefler = []
+    # Keşif istekleri de yapılandırılmış proxy üzerinden gider
+    async with aiohttp.ClientSession(headers={"User-Agent": VARSAYILAN_UA}, trust_env=False) as oturum:
+        for sorgu in sorgular:
+            if len(hedefler) >= ayar.kesif_hedef_sayisi:
+                break
+            adres = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(sorgu)
+            for deneme in range(1, max(1, ayar.deneme_sayisi) + 1):
+                try:
+                    async with oturum.get(
+                        adres, timeout=aiohttp.ClientTimeout(total=12), proxy=ayar.etkin_proxy
+                    ) as yanit:
+                        if yanit.status != 200:
+                            log.warning("Keşif HTTP %s döndü: %s", yanit.status, sorgu)
+                            break
+                        html = await yanit.text()
+                    for kok in _sonuc_linkleri(html):
+                        if kok not in hedefler:
+                            hedefler.append(kok)
+                        if len(hedefler) >= ayar.kesif_hedef_sayisi:
+                            break
+                    break
+                except (aiohttp.ClientError, OSError, TimeoutError) as hata:
+                    if deneme >= ayar.deneme_sayisi:
+                        log.warning("Keşif isteği başarısız (%s): %s", sorgu, type(hata).__name__)
+                    else:
+                        import asyncio
+                        await asyncio.sleep(geri_cekilme_suresi(deneme, ayar.deneme_bekleme))
+    log.info("Keşif tamamlandı: %s hedef", len(hedefler))
+    return hedefler[: ayar.kesif_hedef_sayisi]

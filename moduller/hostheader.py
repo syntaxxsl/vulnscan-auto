@@ -1,9 +1,28 @@
 # -*- coding: utf-8 -*-
-MODUL_ADI = "hostheader"; KATEGORI = "web"
-async def calistir(hedef, session, ws):
-    from cekirdek.db import db_yaz
+MODUL_ADI = "hostheader"
+KATEGORI = "web"
+ONCELIK = 20
+ACIKLAMA = "Host başlığı enjeksiyonunu temel yanıt karşılaştırmasıyla sınar"
+
+from cekirdek.istemci import IstekHatasi
+
+YABANCI_HOST = "evil.example"
+
+
+async def calistir(hedef, ctx):
     try:
-        async with session.get(hedef, headers={"Host":"evil.com"}, timeout=5) as r:
-            if "evil.com" in await r.text():
-                db_yaz(hedef, MODUL_ADI, KATEGORI, "Host header injection", "", "yuksek")
-    except: pass
+        normal = await ctx.sayfa()
+    except IstekHatasi as hata:
+        ctx.log.warning("Temel yanıt alınamadı: %s", hata)
+        return
+    try:
+        yanit = await ctx.getir(hedef, headers={"Host": YABANCI_HOST})
+    except IstekHatasi as hata:
+        ctx.log.warning("Host başlığı isteği başarısız: %s", hata)
+        return
+    if YABANCI_HOST in yanit.metin and YABANCI_HOST not in normal.metin:
+        await ctx.bulgu(
+            "Host başlığı enjeksiyonu (yanıta yansıyor)",
+            kanit=f"Host: {YABANCI_HOST} gönderildi; yanıt gövdesinde yabancı host görüldü (HTTP {yanit.durum})",
+            onem="yuksek",
+        )

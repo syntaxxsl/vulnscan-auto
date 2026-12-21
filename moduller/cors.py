@@ -1,10 +1,34 @@
 # -*- coding: utf-8 -*-
-MODUL_ADI = "cors"; KATEGORI = "web"
-async def calistir(hedef, session, ws):
-    from cekirdek.db import db_yaz
+MODUL_ADI = "cors"
+KATEGORI = "web"
+ONCELIK = 20
+ACIKLAMA = "CORS yapılandırmasını yabancı Origin ile sınar"
+
+from cekirdek.istemci import IstekHatasi
+
+YABANCI_ORIGIN = "https://evil.example"
+
+
+async def calistir(hedef, ctx):
     try:
-        async with session.get(hedef, headers={"Origin":"https://evil.com"}, timeout=5) as r:
-            acao = r.headers.get("Access-Control-Allow-Origin","")
-            if acao == "*" or "evil.com" in acao:
-                db_yaz(hedef, MODUL_ADI, KATEGORI, "CORS yanlis yapilandirmasi", acao, "yuksek")
-    except: pass
+        yanit = await ctx.getir(hedef, headers={"Origin": YABANCI_ORIGIN})
+    except IstekHatasi as hata:
+        ctx.log.warning("CORS isteği başarısız: %s", hata)
+        return
+    acao = yanit.baslik("access-control-allow-origin").strip()
+    acac = yanit.baslik("access-control-allow-credentials").strip().lower() == "true"
+    if not acao:
+        return
+    if acao == "*":
+        onem = "yuksek" if acac else "orta"
+        await ctx.bulgu(
+            "CORS joker origin izni" + (" (kimlik bilgileriyle)" if acac else ""),
+            kanit=f"Origin: {YABANCI_ORIGIN} -> Access-Control-Allow-Origin: {acao}; Credentials: {acac}",
+            onem=onem,
+        )
+    elif "evil.example" in acao:
+        await ctx.bulgu(
+            "CORS yabancı origin yansıtıyor",
+            kanit=f"Origin: {YABANCI_ORIGIN} -> Access-Control-Allow-Origin: {acao}; Credentials: {acac}",
+            onem="yuksek",
+        )

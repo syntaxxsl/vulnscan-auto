@@ -1,13 +1,41 @@
 # -*- coding: utf-8 -*-
+MODUL_ADI = "crawler"
+KATEGORI = "web"
+ONCELIK = 30
+ACIKLAMA = "Ana sayfadaki bağlantı ve formları özetler (önbellekteki sayfayı kullanır)"
+
 import re
-MODUL_ADI = "crawler"; KATEGORI = "web"
-async def calistir(hedef, session, ws):
-    from cekirdek.db import db_yaz
+
+from cekirdek.istemci import IstekHatasi
+
+BAGLANTI_KALIBI = re.compile(r'href=["\']([^"\']+)["\']', re.IGNORECASE)
+FORM_KALIBI = re.compile(r'<form[^>]*action=["\']([^"\']*)["\']', re.IGNORECASE)
+
+
+def _temizle(liste):
+    sonuc = []
+    for oge in liste:
+        oge = (oge or "").strip()
+        if not oge or oge.startswith(("#", "javascript:", "mailto:", "data:", "tel:")):
+            continue
+        if oge not in sonuc:
+            sonuc.append(oge)
+    return sonuc
+
+
+async def calistir(hedef, ctx):
     try:
-        async with session.get(hedef, timeout=5) as r:
-            html = await r.text()
-            for l in list(set(re.findall(r'href="([^"]+)"', html)))[:20]:
-                db_yaz(hedef, MODUL_ADI, KATEGORI, f"Link: {l}", "", "bilgi")
-            for f in list(set(re.findall(r'<form[^>]*action="([^"]*)"', html))):
-                db_yaz(hedef, MODUL_ADI, KATEGORI, f"Form: {f}", "", "bilgi")
-    except: pass
+        yanit = await ctx.sayfa()
+    except IstekHatasi as hata:
+        ctx.log.warning("Ana sayfa alınamadı: %s", hata)
+        return
+    baglantilar = _temizle(BAGLANTI_KALIBI.findall(yanit.metin))[:20]
+    formlar = _temizle(FORM_KALIBI.findall(yanit.metin))
+    if not baglantilar and not formlar:
+        return
+    await ctx.bulgu(
+        f"Sayfa yapısı: {len(baglantilar)} bağlantı, {len(formlar)} form",
+        kanit="Bağlantılar: " + ", ".join(baglantilar[:10]) + (" | Formlar: " + ", ".join(formlar[:10]) if formlar else ""),
+        onem="bilgi",
+        tip="bilgi",
+    )
