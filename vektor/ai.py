@@ -86,3 +86,56 @@ def yerel_analiz(finding, kanitlar=None) -> str:
     satirlar.append(f"{adim_no}. Aynı modülle zamanlanmış tarama ekleyerek tekrar oluşmadığını doğrulayın.")
     satirlar += ["", "Not: Bu analiz yerel kurallarla üretildi (AI servisi tanımlı değil)."]
     return "\n".join(satirlar)
+
+
+def _istek_mesajlari(finding, kanitlar, soru: str) -> list[dict]:
+    sistem = (
+        "Sen yetkili bir güvenlik analistisin. Yalnızca verilen bulgu ve kanıt bilgisine dayanarak Türkçe, "
+        "kısa ve uygulanabilir bir analiz yaz. Etki, öncelik ve düzeltme adımlarına odaklan. "
+        "Sömürü adımları, saldırı komutları veya zararlı kod yazma."
+    )
+    kullanici = (
+        f"Başlık: {finding.title}\n"
+        f"Önem: {finding.severity}\nModül: {finding.module}\nHedef: {finding.hedef}\n"
+        f"Durum: {finding.status}\nCVSS: {finding.cvss_score}\nCWE: {finding.cwe}\nOWASP: {finding.owasp}\n"
+        f"Açıklama: {finding.description}\nÖneri: {finding.remediation}\n"
+        f"Kanıt:\n{_kanit_ozeti(kanitlar)}"
+    )
+    if soru:
+        kullanici += f"\n\nEk soru: {soru.strip()}"
+    return [{"role": "system", "content": sistem}, {"role": "user", "content": kullanici}]
+
+
+async def analiz_et(ayar, finding, kanitlar=None, soru: str = "") -> dict:
+    if not getattr(ayar, "ai_etkin", False):
+        return {"kaynak": "yerel", "analiz": yerel_analiz(finding, kanitlar), "model": None}
+    url = (ayar.ai_url or "").rstrip("/")
+    if not url.endswith("/chat/completions"):
+        url = url + "/chat/completions"
+    govde = {
+        "model": ayar.ai_model or "gpt-4o-mini",
+        "messages": _istek_mesajlari(finding, kanitlar, soru),
+        "temperature": 0.2,
+    }
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=35), trust_env=False) as oturum:
+            async with oturum.post(
+                url,
+                headers={"Authorization": f"Bearer {ayar.ai_anahtar or ''}", "Content-Type": "application/json"},
+                json=govde,
+            ) as yanit:
+                veri = await yanit.json(content_type=None)
+                if yanit.status >= 400:
+                    ayrinti = veri.get("error") if isinstance(veri, dict) else veri
+                    raise RuntimeError(f"HTTP {yanit.status}: {ayrinti}")
+                metin = (((veri or {}).get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+                if not metin.strip():
+                    raise RuntimeError("boş yanıt")
+        return {"kaynak": "ai", "analiz": metin.strip(), "model": ayar.ai_model}
+    except Exception as hata:
+        return {
+            "kaynak": "yerel",
+            "analiz": yerel_analiz(finding, kanitlar),
+            "model": None,
+            "uyari": f"AI servisine ulaşılamadı ({type(hata).__name__}: {hata}); yerel analiz gösteriliyor.",
+        }

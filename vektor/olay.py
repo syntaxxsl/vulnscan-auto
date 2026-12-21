@@ -147,3 +147,77 @@ class WebhookGonderici:
             if deneme < 3:
                 await asyncio.sleep(0.5 * (2 ** (deneme - 1)))
         return False, son_hata
+
+    # ------------------------------------------------------------ e-posta / Telegram
+
+    def _email_gonder_senkron(self, konu: str, metin: str):
+        import smtplib
+        from email.message import EmailMessage
+
+        ayar = self.ayar
+        alicilar = [a.strip() for a in (ayar.bildirim_eposta or "").split(",") if a.strip()]
+        mesaj = EmailMessage()
+        mesaj["Subject"] = konu
+        mesaj["From"] = ayar.smtp_gonderen or ayar.smtp_user or "vektor@localhost"
+        mesaj["To"] = ", ".join(alicilar)
+        mesaj.set_content(metin)
+        port = int(ayar.smtp_port or 587)
+        if port == 465:
+            with smtplib.SMTP_SSL(ayar.smtp_host, port, timeout=12) as smtp:
+                if ayar.smtp_user:
+                    smtp.login(ayar.smtp_user, ayar.smtp_sifre)
+                smtp.send_message(mesaj)
+        else:
+            with smtplib.SMTP(ayar.smtp_host, port, timeout=12) as smtp:
+                if ayar.smtp_tls:
+                    smtp.starttls()
+                if ayar.smtp_user:
+                    smtp.login(ayar.smtp_user, ayar.smtp_sifre)
+                smtp.send_message(mesaj)
+
+    async def _email_gonder(self, event_type: str, payload: dict):
+        konu = f"[Vektör] {event_type}"
+        metin = olay_metni(event_type, payload) + "\n\n" + json.dumps(payload, ensure_ascii=False, indent=2, default=str)
+        son_hata = ""
+        for deneme in range(1, 3):
+            try:
+                await asyncio.to_thread(self._email_gonder_senkron, konu, metin)
+                return True, ""
+            except Exception as hata:
+                son_hata = f"{type(hata).__name__}: {hata}"
+                if deneme < 2:
+                    await asyncio.sleep(1.0)
+        return False, son_hata
+
+    async def _telegram_gonder(self, event_type: str, payload: dict):
+        ayar = self.ayar
+        url = f"https://api.telegram.org/bot{ayar.telegram_token}/sendMessage"
+        govde = {"chat_id": ayar.telegram_chat, "text": f"Vektör — {olay_metni(event_type, payload)}", "disable_web_page_preview": True}
+        son_hata = ""
+        for deneme in range(1, 3):
+            try:
+                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10), trust_env=False) as s:
+                    async with s.post(url, json=govde) as yanit:
+                        if 200 <= yanit.status < 300:
+                            return True, ""
+                        son_hata = f"HTTP {yanit.status}: {(await yanit.text())[:200]}"
+            except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as hata:
+                son_hata = f"{type(hata).__name__}: {hata}"
+            if deneme < 2:
+                await asyncio.sleep(1.0)
+        return False, son_hata
+
+    def _isaretle(self, olay_id: str, durum: str):
+        with self.fabrika() as oturum:
+            kayit = oturum.get(Outbox, olay_id)
+            if kayit:
+                kayit.status = durum
+                if durum == "published":
+                    kayit.published_at = simdi()
+                oturum.commit()
+
+    def _hatali(self, webhook_id: str | None, payload: dict, hata: str):
+        with self.fabrika() as oturum:
+            oturum.add(DeadLetter(webhook_id=webhook_id, payload=payload, error=hata or "", retry_count=3))
+            oturum.commit()
+        log.warning("Bildirim teslim edilemedi (%s): %s", webhook_id or "kanal", hata)

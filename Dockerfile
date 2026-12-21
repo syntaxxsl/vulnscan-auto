@@ -2,15 +2,15 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATA_DIR=/var/data
+    VEKTOR_DATA_DIR=/data
 
 WORKDIR /app
-COPY requirements.txt ./
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
 
-RUN mkdir -p /var/data/raporlar
-VOLUME ["/var/data"]
+COPY . .
+RUN mkdir -p /data
+VOLUME ["/data"]
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

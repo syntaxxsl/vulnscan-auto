@@ -1,10 +1,9 @@
 __pycache__/
 *.pyc
 .venv/
-venv/
 .pytest_cache/
-tarama.db
-tarama.db-wal
-tarama.db-shm
-raporlar/
 .env
+data/
+*.db
+*.db-wal
+*.db-shm

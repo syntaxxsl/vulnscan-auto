@@ -1,235 +1,216 @@
 # -*- coding: utf-8 -*-
-"""FastAPI uygulaması: kimlik doğrulamalı API, WebSocket ve arayüz."""
+"""Vektör — FastAPI uygulaması: API, WebSocket, arayüz."""
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
+import time
 from contextlib import asynccontextmanager
-from typing import List, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, JSONResponse, Response as HamResponse
-from pydantic import BaseModel
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from sqlalchemy import func
 
-from cekirdek import auth, db, raporlama
-from cekirdek.ayar import KOK, yukle
-from cekirdek.kayit import MODULLER, modul_bilgisi
-from cekirdek.loglama import kayit_kur, logger_al
-from cekirdek.motor import Motor, MotorHatasi
-from cekirdek.ws import ws_manager
+from vektor import __surum__
+from vektor.api import router as api_router
+from vektor.api_ek import router as ek_router
+from vektor.api_islem import router as islem_router
+from vektor.ayar import KOK, yukle
+from vektor.db import (
+    Finding,
+    Scan,
+    Target,
+    User,
+    motor_olustur,
+    oturum_fabrikasi,
+    tablolari_kur,
+)
+from vektor.guvenlik import KimlikHatasi, token_coz
+from vektor.kurulum import baslangic_kur
+from vektor.motor import Motor
+from vektor.olay import WebhookGonderici
+from vektor.ws import WSYonetici
+from vektor.zamanlayici import Zamanlayici
+
+log = logging.getLogger("vektor")
+BASLANGIC = time.time()
+
+
+def kayit_kur(seviye: str = "INFO"):
+    logging.basicConfig(
+        level=getattr(logging, seviye.upper(), logging.INFO),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
 
 @asynccontextmanager
 async def yasam(app: FastAPI):
     ayar = yukle()
-    kayit_kur(os.environ.get("LOG_SEVIYE", "INFO"))
-    log = logger_al("sunucu")
-    db.db_ayarla(ayar.db_yolu)
-    db.db_init()
+    kayit_kur(os.environ.get("VEKTOR_LOG_SEVIYE", "INFO"))
+    os.makedirs(ayar.data_dir, exist_ok=True)
     os.makedirs(ayar.rapor_dizini, exist_ok=True)
+    engine = motor_olustur(ayar.veritabani_url)
+    tablolari_kur(engine)
+    fabrika = oturum_fabrikasi(engine)
+    kurulum = baslangic_kur(ayar, fabrika)
+    ws = WSYonetici()
+    motor = Motor(ayar, fabrika, ws)
+    gonderici = WebhookGonderici(fabrika, ayar)
+    gonderici.baslat()
+    zamanlayici = Zamanlayici(ayar, fabrika, motor)
+    zamanlayici.baslat()
     app.state.ayar = ayar
-    app.state.motor = Motor(ayar, ws_manager)
-    log.info("Sunucu hazır: %s modül, %s eşzamanlılık sınırı", len(MODULLER), ayar.eszamanli_limit)
-    if ayar.admin_pass == "admin":
-        log.warning("Varsayılan yönetici şifresi kullanılıyor; ADMIN_PASS ortam değişkenini ayarlayın")
-    if not ayar.etkin_proxy:
-        log.warning("PROXY/TOR_PROXY tanımlı değil; HTTP istekleri sunucunun gerçek IP'sinden gider")
-    yield
-    log.info("Sunucu kapanıyor")
-
-
-app = FastAPI(title="vulnscan-auto", docs_url=None, redoc_url=None, openapi_url=None, lifespan=yasam)
-
-
-class GirisIstegi(BaseModel):
-    kullanici: str
-    sifre: str
-
-
-class ScanRequest(BaseModel):
-    hedefler: Optional[List[str]] = None
-
-
-def kimlik(request: Request) -> str:
-    ayar = request.app.state.ayar
-    kullanici, _ = auth.istek_kimlik(request, ayar)
-    if not kullanici:
-        raise HTTPException(status_code=401, detail="Kimlik doğrulaması gerekli")
-    return kullanici
-
-
-def _son_tarama_id(motor, ayar) -> Optional[str]:
-    if motor.durum.get("tarama_id"):
-        return motor.durum["tarama_id"]
-    gecmis = db.db_taramalar(1)
-    return gecmis[0]["id"] if gecmis else None
-
-
-@app.get("/healthz")
-async def saglik():
-    return {"durum": "ok"}
-
-
-@app.post("/api/login")
-async def giris(istek: GirisIstegi, response: Response, request: Request):
-    ayar = request.app.state.ayar
-    if not auth.sifre_dogrula(istek.kullanici, istek.sifre, ayar):
-        db.db_audit_yaz(istek.kullanici, "giris_basarisiz", request.client.host if request.client else "")
-        raise HTTPException(status_code=401, detail="Kullanıcı adı veya şifre hatalı")
-    token = auth.token_uret(istek.kullanici, ayar)
-    response.set_cookie(
-        auth.COOKIE_AD, token, max_age=ayar.oturum_suresi, httponly=True, samesite="lax", path="/"
-    )
-    db.db_audit_yaz(istek.kullanici, "giris", request.client.host if request.client else "")
-    return {"durum": "giris_basarili", "kullanici": istek.kullanici}
-
-
-@app.post("/api/logout")
-async def cikis(response: Response, request: Request, kullanici: str = Depends(kimlik)):
-    response.delete_cookie(auth.COOKIE_AD, path="/")
-    db.db_audit_yaz(kullanici, "cikis", "")
-    return {"durum": "cikis_yapildi"}
-
-
-@app.get("/api/durum")
-async def api_durum(request: Request, kullanici: str = Depends(kimlik)):
-    motor = request.app.state.motor
-    tarama_id = _son_tarama_id(motor, request.app.state.ayar)
-    return {
-        "motor": motor.durum_bilgisi(),
-        "tarama_id": tarama_id,
-        "bulgular": db.db_rapor(tarama_id, 200) if tarama_id else [],
-        "modul_durumlari": db.db_modul_durumlari(tarama_id, 300) if tarama_id else [],
-    }
-
-
-@app.post("/api/scan")
-async def api_scan(req: ScanRequest, request: Request, kullanici: str = Depends(kimlik)):
-    motor = request.app.state.motor
+    app.state.engine = engine
+    app.state.fabrika = fabrika
+    app.state.ws = ws
+    app.state.motor = motor
+    app.state.gonderici = gonderici
+    app.state.zamanlayici = zamanlayici
+    if kurulum.get("uretilen_sifre"):
+        log.warning("İlk yönetici şifresi üretildi; %s/ilk_sifre.txt dosyasına bakın", ayar.data_dir)
+    log.info("Vektör %s hazır (%s)", __surum__, engine.dialect.name)
     try:
-        sonuc = await motor.basla(req.hedefler, kullanici)
-    except MotorHatasi as hata:
-        db.db_audit_yaz(kullanici, "tarama_reddedildi", str(hata))
-        raise HTTPException(status_code=400, detail=str(hata))
-    return {"durum": "baslatildi", **sonuc}
+        yield
+    finally:
+        await zamanlayici.durdur()
+        await gonderici.durdur()
+        for scan_id in motor.calisanlar():
+            motor.iptal(scan_id)
+        engine.dispose()
+        log.info("Vektör kapatıldı")
 
 
-@app.post("/api/scan/iptal")
-async def api_iptal(request: Request, kullanici: str = Depends(kimlik)):
-    motor = request.app.state.motor
-    if not motor.iptal_et(kullanici):
-        return {"durum": "calisan_tarama_yok"}
-    return {"durum": "iptal_istendi"}
+app = FastAPI(title="Vektör", version=__surum__, lifespan=yasam)
+app.include_router(api_router)
+app.include_router(islem_router)
+app.include_router(ek_router)
 
 
-def _rapor_yaniti(request: Request, bicim: str, tarama_id: Optional[str]):
-    bicim = (bicim or "json").lower()
-    tarama_id = tarama_id or _son_tarama_id(request.app.state.motor, request.app.state.ayar)
-    satirlar = db.db_rapor(tarama_id) if tarama_id else []
-    if bicim == "csv":
-        return HamResponse(
-            content=raporlama.rapor_csv(satirlar),
-            media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": "attachment; filename=rapor.csv"},
+# ------------------------------------------------------------------ basit hız sınırı
+
+_hiz: dict[str, list[float]] = {}
+_hiz_kilit = asyncio.Lock()
+HIZ_LIMIT = int(os.environ.get("VEKTOR_API_HIZ_LIMIT", "1000"))
+
+
+@app.middleware("http")
+async def hiz_siniri(request: Request, call_next):
+    if request.url.path.startswith("/api/") and request.url.path not in ("/api/auth/login",):
+        anahtar = request.headers.get("x-api-key") or request.headers.get("authorization") or (
+            request.client.host if request.client else "?"
         )
-    if bicim == "html":
-        return HTMLResponse(raporlama.rapor_html(satirlar, "vulnscan-auto Raporu"))
-    if bicim == "json":
-        return JSONResponse(
-            content={"tarama_id": tarama_id, "bulgular": satirlar},
-            headers={"Content-Disposition": "inline; filename=rapor.json"},
-        )
-    raise HTTPException(status_code=400, detail="Desteklenen biçimler: json, csv, html")
+        an = time.monotonic()
+        async with _hiz_kilit:
+            pencere = [t for t in _hiz.get(anahtar, []) if an - t < 60]
+            if len(pencere) >= HIZ_LIMIT:
+                _hiz[anahtar] = pencere
+                return JSONResponse({"detail": "İstek sınırı aşıldı; bir dakika sonra deneyin"}, status_code=429)
+            pencere.append(an)
+            _hiz[anahtar] = pencere
+    return await call_next(request)
 
 
-@app.get("/api/report")
-async def api_report(request: Request, format: str = "json", tarama_id: Optional[str] = None,
-                     kullanici: str = Depends(kimlik)):
-    return _rapor_yaniti(request, format, tarama_id)
+@app.get("/health")
+@app.get("/healthz")
+def saglik():
+    return {"durum": "ok", "surum": __surum__}
 
 
-@app.get("/api/report/csv")
-async def api_report_csv(request: Request, tarama_id: Optional[str] = None, kullanici: str = Depends(kimlik)):
-    return _rapor_yaniti(request, "csv", tarama_id)
+@app.get("/metrics", response_class=PlainTextResponse)
+def metrikler(request: Request):
+    with request.app.state.fabrika() as oturum:
+        tarama = oturum.query(func.count(Scan.id)).scalar() or 0
+        bulgu = oturum.query(func.count(Finding.id)).scalar() or 0
+        hedef = oturum.query(func.count(Target.id)).filter(Target.deleted_at.is_(None)).scalar() or 0
+    calisan = len(request.app.state.motor.calisanlar())
+    satirlar = [
+        "# HELP vektor_scans_total Toplam tarama sayısı",
+        "# TYPE vektor_scans_total counter",
+        f"vektor_scans_total {tarama}",
+        "# HELP vektor_findings_total Toplam bulgu sayısı",
+        "# TYPE vektor_findings_total counter",
+        f"vektor_findings_total {bulgu}",
+        "# HELP vektor_targets_total Toplam hedef sayısı",
+        "# TYPE vektor_targets_total gauge",
+        f"vektor_targets_total {hedef}",
+        "# HELP vektor_running_scans Çalışan tarama sayısı",
+        "# TYPE vektor_running_scans gauge",
+        f"vektor_running_scans {calisan}",
+        "# HELP vektor_uptime_seconds Çalışma süresi",
+        "# TYPE vektor_uptime_seconds gauge",
+        f"vektor_uptime_seconds {int(time.time() - BASLANGIC)}",
+    ]
+    return "\n".join(satirlar) + "\n"
 
 
-@app.get("/api/report/html")
-async def api_report_html(request: Request, tarama_id: Optional[str] = None, kullanici: str = Depends(kimlik)):
-    return _rapor_yaniti(request, "html", tarama_id)
+# ------------------------------------------------------------------ WebSocket
 
-
-@app.get("/api/report/json")
-async def api_report_json(request: Request, tarama_id: Optional[str] = None, kullanici: str = Depends(kimlik)):
-    return _rapor_yaniti(request, "json", tarama_id)
-
-
-@app.get("/api/moduller")
-async def api_moduller(request: Request, kullanici: str = Depends(kimlik)):
-    ayar = request.app.state.ayar
-    liste = []
-    for modul in sorted(MODULLER.values(), key=lambda m: (ayar.modul_onceligi(m.MODUL_ADI, int(getattr(m, "ONCELIK", 50))), m.MODUL_ADI)):
-        bilgi = modul_bilgisi(modul)
-        bilgi["oncelik"] = ayar.modul_onceligi(bilgi["ad"], bilgi["oncelik"])
-        bilgi["acik"] = ayar.modul_acik(bilgi["ad"])
-        liste.append(bilgi)
-    return {"moduller": liste}
-
-
-@app.get("/api/modul-durumlari")
-async def api_modul_durumlari(request: Request, tarama_id: Optional[str] = None, kullanici: str = Depends(kimlik)):
-    tarama_id = tarama_id or _son_tarama_id(request.app.state.motor, request.app.state.ayar)
-    return {"tarama_id": tarama_id, "durumlar": db.db_modul_durumlari(tarama_id, 500) if tarama_id else []}
-
-
-@app.get("/api/audit")
-async def api_audit(kullanici: str = Depends(kimlik)):
-    return {"audit": db.db_audit(200)}
-
-
-@app.get("/api/taramalar")
-async def api_taramalar(kullanici: str = Depends(kimlik)):
-    return {"taramalar": db.db_taramalar(50)}
+def _ws_yetki(request_oturum, kullanici, kanal: str) -> bool:
+    if kanal == "system":
+        return True
+    if kanal.startswith("user:"):
+        return kanal == f"user:{kullanici.id}" or kullanici.role == "admin"
+    if kanal.startswith("scan:"):
+        tarama = request_oturum.get(Scan, kanal.split(":", 1)[1])
+        return bool(tarama and tarama.tenant_id == kullanici.tenant_id)
+    if kanal.startswith("finding:"):
+        bulgu = request_oturum.get(Finding, kanal.split(":", 1)[1])
+        return bool(bulgu and bulgu.tenant_id == kullanici.tenant_id)
+    return False
 
 
 @app.websocket("/ws")
-async def websocket_ucu(ws: WebSocket):
+async def ws_ucu(ws: WebSocket, kanal: str = "system"):
     ayar = ws.app.state.ayar
-    token = ws.cookies.get(auth.COOKIE_AD) or ws.query_params.get("token")
-    kullanici = auth.token_dogrula(token, ayar) if token else None
-    if not kullanici and ws.query_params.get("token") and ayar.api_token:
-        if ws.query_params.get("token") == ayar.api_token:
-            kullanici = "api"
-    if not kullanici:
+    token = ws.query_params.get("token") or ws.cookies.get("vektor_at")
+    govde = None
+    if token:
+        try:
+            govde = token_coz(token, ayar, "erisim")
+        except KimlikHatasi:
+            govde = None
+    if not govde:
         await ws.close(code=1008)
         return
-    await ws_manager.bagla(ws)
-    motor = ws.app.state.motor
-    tarama_id = _son_tarama_id(motor, ayar)
+    with ws.app.state.fabrika() as oturum:
+        kullanici = oturum.get(User, govde.get("sub"))
+        if not kullanici or not kullanici.is_active or kullanici.deleted_at:
+            await ws.close(code=1008)
+            return
+        if not _ws_yetki(oturum, kullanici, kanal):
+            await ws.close(code=1008)
+            return
+    await ws.accept()
+    await ws.app.state.ws.bagla(ws, kanal)
     try:
-        await ws.send_json({"tip": "durum", "durum": motor.durum_bilgisi(), "tarama_id": tarama_id})
-        if tarama_id:
-            await ws.send_json({"tip": "bulgular", "tarama_id": tarama_id, "bulgular": db.db_rapor(tarama_id, 200)})
-            await ws.send_json({"tip": "modul_durumlari", "tarama_id": tarama_id,
-                                "durumlar": db.db_modul_durumlari(tarama_id, 300)})
-    except Exception:
-        ws_manager.ayir(ws)
-        return
-    try:
+        await ws.send_json({"tip": "bagli", "kanal": kanal})
+        mesajlar: list[float] = []
         while True:
             await ws.receive_text()
+            an = time.monotonic()
+            mesajlar = [t for t in mesajlar if an - t < 60]
+            mesajlar.append(an)
+            if len(mesajlar) > 100:
+                await ws.close(code=1008)
+                break
     except WebSocketDisconnect:
-        ws_manager.ayir(ws)
+        pass
     except Exception as hata:
-        logger_al("ws").debug("WebSocket okuma hatası: %s", hata)
-        ws_manager.ayir(ws)
+        log.debug("WebSocket hatası: %s", hata)
+    finally:
+        await ws.app.state.ws.ayir(ws, kanal)
 
+
+# ------------------------------------------------------------------ arayüz
 
 @app.get("/", response_class=HTMLResponse)
-async def index():
+def ana_sayfa():
     with open(os.path.join(KOK, "arayuz", "index.html"), "r", encoding="utf-8") as dosya:
-        return dosya.read()
+        return HTMLResponse(dosya.read())
 
 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))

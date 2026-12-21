@@ -1,43 +1,14 @@
-# vulnscan-auto yapılandırması. Gizli değerler ortam değişkenleriyle verilmelidir.
+# Vektör varsayılan ayarları. Gizli değerler ortam değişkenlerinden gelir.
 tarama:
-  eszamanli_limit: 20        # aynı anda çalışacak en çok modül sayısı
-  modul_zaman_asimi: 30      # modül başına saniye
-  istek_zaman_asimi: 10      # tek HTTP isteği için saniye
-  deneme_sayisi: 3           # geçici ağ hatalarında deneme sayısı
-  deneme_bekleme: 0.5        # üstel geri çekilme başlangıcı (saniye)
-  onbellek_ttl: 60           # sayfa önbelleği ömrü (saniye)
-  hedef_limit: 20            # tek taramada en çok hedef
-  rate_limit_istek: 8        # ratelimit modülünün göndereceği istek sayısı
-  portlar: [21, 22, 80, 443, 3306, 8080]
-  konteyner_portlari: [2375, 6443, 10250]
-
-proxy:
-  zorunlu: false             # true ise PROXY/TOR_PROXY yoksa tarama başlamaz
-  http: ""                   # örn. http://127.0.0.1:8080 (PROXY ile ezilir)
-  tor: ""                    # örn. socks5://127.0.0.1:9050 (TOR_PROXY ile ezilir)
-
-auth:
-  kullanici: admin           # ADMIN_USER ile ezilir
-  sifre: admin               # ADMIN_PASS ile ezilir (varsayılanı değiştirin!)
-  oturum_suresi: 86400       # saniye
-  api_token: ""              # API_TOKEN ile ezilir; X-API-Token başlığıyla kullanılır
+  eszamanli_limit: 5          # aynı anda çalışacak modül sayısı
+  modul_zaman_asimi: 30       # modül başına saniye
+  istek_zaman_asimi: 10       # tek HTTP isteği için saniye
+  en_cok_hedef: 20            # tek taramada en çok hedef
+  deneme_sayisi: 2            # geçici hatalarda deneme
+  portlar: [21, 22, 80, 443, 3306, 5432, 6379, 8080, 8443, 2375, 10250]
+  alt_alan_kelime_listesi: [www, mail, dev, staging, test, admin, api, vpn, intranet]
 
 guvenlik:
-  ozel_ag_izin: false        # true ise özel/yerel IP'lere izin verilir (SSRF koruması kapanır)
-
-moduller:
-  acik: {}                   # örn. ratelimit: false
-  oncelik: {}                # örn. llm: 60 (küçük sayı önce çalışır)
-
-kesif:
-  acik: false                # hedef verilmezse DuckDuckGo ile otomatik hedef arar
-  hedef_sayisi: 5
-  sorgular: [".env dosya", "admin panel", "backup.sql", "wp-content"]
-
-bildirim:
-  token: ""                  # TG_TOKEN
-  chat: ""                   # TG_CHAT
-  grup_chat: ""              # TG_GROUP_CHAT
-
-llm:
-  openai_key: ""             # OPENAI_KEY
+  ozel_ag_izin: false         # true ise özel/yerel IP'ler taranabilir (SSRF koruması kapanır)
+  oturum_dakika: 15
+  yenileme_gun: 7
