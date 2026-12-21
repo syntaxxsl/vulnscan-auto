@@ -1,13 +1,49 @@
 # -*- coding: utf-8 -*-
-import asyncio
-MODUL_ADI = "ratelimit"; KATEGORI = "web"
-async def calistir(hedef, session, ws):
-    from cekirdek.db import db_yaz
+MODUL_ADI = "ratelimit"
+KATEGORI = "web"
+ONCELIK = 30
+ACIKLAMA = "Ardışık isteklerle 429 ve X-RateLimit-* başlıklarını kontrol eder"
+
+from cekirdek.istemci import IstekHatasi
+
+
+async def calistir(hedef, ctx):
+    sayi = max(2, int(ctx.ayar.rate_limit_istek))
     kodlar = []
-    for _ in range(10):
+    basliklar = {}
+    for _ in range(sayi):
+        if ctx.iptal_mi:
+            return
         try:
-            async with session.get(hedef, timeout=3) as r:
-                kodlar.append(r.status)
-        except: kodlar.append(0)
-    if 429 not in kodlar:
-        db_yaz(hedef, MODUL_ADI, KATEGORI, "Rate limit yok (10 istek engellenmedi)", str(kodlar), "orta")
+            yanit = await ctx.getir(hedef)
+        except IstekHatasi as hata:
+            ctx.log.info("Rate limit isteği başarısız: %s", hata)
+            kodlar.append(0)
+            continue
+        kodlar.append(yanit.durum)
+        for ad in ("x-ratelimit-limit", "x-ratelimit-remaining", "retry-after"):
+            deger = yanit.baslik(ad)
+            if deger:
+                basliklar[ad] = deger
+        if yanit.durum == 429:
+            break
+    if 429 in kodlar:
+        await ctx.bulgu(
+            "Rate limit uygulanıyor (HTTP 429)",
+            kanit=f"{sayi} istek denendi; kodlar={kodlar}; başlıklar={basliklar}",
+            onem="bilgi",
+            tip="bilgi",
+        )
+    elif basliklar:
+        await ctx.bulgu(
+            "Rate limit başlıkları mevcut",
+            kanit=f"Başlıklar: {basliklar}; kodlar={kodlar}",
+            onem="bilgi",
+            tip="bilgi",
+        )
+    else:
+        await ctx.bulgu(
+            "Belirgin rate limit tespit edilmedi",
+            kanit=f"{sayi} ardışık istekte 429 yok, X-RateLimit-* başlığı yok (yalnızca temel kontrol; kodlar={kodlar})",
+            onem="dusuk",
+        )

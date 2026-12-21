@@ -1,11 +1,27 @@
 # -*- coding: utf-8 -*-
-MODUL_ADI = "waf"; KATEGORI = "web"
-async def calistir(hedef, session, ws):
-    from cekirdek.db import db_yaz
+MODUL_ADI = "waf"
+KATEGORI = "web"
+ONCELIK = 20
+ACIKLAMA = "Yanıt başlıklarından WAF/CDN varlığını tahmin eder"
+
+from cekirdek.istemci import IstekHatasi
+
+IZLER = ("cloudflare", "akamai", "modsecurity", "sucuri", "imperva", "incapsula", "f5", "big-ip", "aws waf")
+BILINEN_BASLIKLAR = ("cf-ray", "x-sucuri-id", "x-cdn", "x-akamai-transformed", "x-iinfo")
+
+
+async def calistir(hedef, ctx):
     try:
-        async with session.get(hedef, timeout=5) as r:
-            h = {k.lower():v for k,v in r.headers.items()}
-            if "server" in h and any(x in h["server"].lower() for x in ["cloudflare","akamai","modsecurity"]):
-                db_yaz(hedef, MODUL_ADI, KATEGORI, f"WAF tespit: {h['server']}", "", "bilgi")
-                await ws.yayinla({"tip":"bulgu","hedef":hedef,"modul":MODUL_ADI,"bulgu":"WAF"})
-    except: pass
+        yanit = await ctx.sayfa()
+    except IstekHatasi as hata:
+        ctx.log.warning("Ana sayfa alınamadı: %s", hata)
+        return
+    sunucu = yanit.baslik("server")
+    izler = []
+    if any(iz in sunucu.lower() for iz in IZLER):
+        izler.append(f"Server: {sunucu}")
+    for baslik in BILINEN_BASLIKLAR:
+        if yanit.baslik(baslik):
+            izler.append(f"{baslik}: {yanit.baslik(baslik)}")
+    if izler:
+        await ctx.bulgu("WAF/CDN tespit edildi", kanit="; ".join(izler), onem="bilgi", tip="bilgi")
