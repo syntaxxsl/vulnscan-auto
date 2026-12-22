@@ -61,6 +61,8 @@ class ZafiyetHedefi(BaseHTTPRequestHandler):
             if "127.0.0.1:1" in deger:
                 return "cURL error: Connection refused"
             return "<html><body>Icerik yuklendi.</body></html>"
+        if yol == "/shell.php":
+            return "<?php eval($_POST['cmd']); ?>"
         if yol == "/temiz":
             return f"<html><body>Sonuc: {escape(q.get('q', ''))}</body></html>"
         if yol == "/baglantili":
@@ -104,7 +106,7 @@ def test_modul_bilgileri():
     from vektor.moduller import modulleri_al, modul_bilgisi
 
     moduller = modulleri_al()
-    for ad in ("sqli", "xss", "ssrf"):
+    for ad in ("sqli", "xss", "ssrf", "webshell"):
         assert ad in moduller, ad
         bilgi = modul_bilgisi(moduller[ad])
         assert bilgi["pasif"] is False and bilgi["kapsam_gerekli"] is True
@@ -159,3 +161,12 @@ def test_ssrf_suphesi(zafiyet_hedefi, ayar):
     assert bulgular[0]["cwe"] == "CWE-918"
 
     assert _calistir("ssrf", f"{zafiyet_hedefi}/temiz?q=merhaba", ayar) == []
+
+
+def test_webshell_mevcut_dosya_tespiti(zafiyet_hedefi, ayar):
+    bulgular = _calistir("webshell", f"{zafiyet_hedefi}/", ayar)
+    assert len(bulgular) == 1
+    assert bulgular[0]["severity"] == "high" and "/shell.php" in bulgular[0]["title"]
+    assert bulgular[0]["cwe"] == "CWE-506"
+    assert "eval" in bulgular[0]["evidence_text"].lower() or "imza" in bulgular[0]["evidence_text"].lower()
+    assert "$_POST" not in bulgular[0]["evidence_text"]  # içerik dışarı aktarılmaz

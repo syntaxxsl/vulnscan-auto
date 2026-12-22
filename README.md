@@ -2,7 +2,7 @@
 
 Çok kiracılı, kimlik doğrulamalı güvenlik tarama ve bulgu yönetim platformu. FastAPI + SQLAlchemy (SQLite/PostgreSQL) + tek sayfa web arayüzü + CLI.
 
-> **Yetki:** Yalnızca sahibi olduğunuz veya yazılı izin aldığınız sistemleri test edin. Modüller hedefe standart HTTP/TCP/DNS istekleri gönderir ve herkese açık kaynakları sorgular. Kapsam listeleri (izinli/yasaklı) ve kapsam dışı işaretleme ile yanlış hedefe istek gitmesini engelleyebilirsiniz. Sömürü (exploit), kalıcılık, veri sızdırma ve hizmet dışı bırakma (DoS) modülleri yoktur; `sqli`, `xss`, `ssrf` modülleri yalnızca zararsız tespit yapar.
+> **Yetki:** Yalnızca sahibi olduğunuz veya yazılı izin aldığınız sistemleri test edin. Modüller hedefe standart HTTP/TCP/DNS istekleri gönderir ve herkese açık kaynakları sorgular. Kapsam listeleri (izinli/yasaklı) ve kapsam dışı işaretleme ile yanlış hedefe istek gitmesini engelleyebilirsiniz. Sömürü (exploit), kalıcılık, veri sızdırma ve hizmet dışı bırakma (DoS) modülleri yoktur; `sqli`, `xss`, `ssrf`, `webshell` modülleri yalnızca zararsız tespit yapar.
 
 ## Hızlı başlangıç
 
@@ -33,6 +33,7 @@ Render'da çalıştırmak için: Build `pip install -r requirements.txt`, Start 
 | `VEKTOR_OZEL_AG_IZIN` | `true` ise özel/yerel IP'lere izin verilir (SSRF koruması kapanır; yalnızca test) |
 | `VEKTOR_ERISIM_DAKIKA`, `VEKTOR_YENILEME_GUN` | Erişim ve yenileme tokenı süreleri |
 | `VEKTOR_API_HIZ_LIMIT` | Kullanıcı/token başına dakikalık API isteği sınırı (varsayılan 1000) |
+| `VEKTOR_GIRIS_HIZ_LIMIT` | IP başına dakikalık giriş isteği sınırı (varsayılan 120) |
 | `VEKTOR_LOG_SEVIYE` | Günlük seviyesi (varsayılan `INFO`) |
 | `VEKTOR_CONFIG` | `config.yaml` yolu |
 | `VEKTOR_PLUGIN_DIR` | Eklenti klasörü (varsayılan `eklentiler/`) |
@@ -47,11 +48,14 @@ Diğer ayarlar (`config.yaml`): eşzamanlılık, zaman aşımları, port listesi
 
 **Kimlik ve erişim**
 - JWT erişim (15 dk) + yenileme (7 gün) tokenı, yenileme rotasyonu, HttpOnly çerez
+- Erişim tokenı oturuma bağlıdır (`sid`): çıkışta, oturum iptalinde veya şifre değişince anında geçersiz olur
+- Giriş denemesi koruması: aynı IP + e-posta için 5 dakikada 5 hatalı denemeden sonra geçici kilit (HTTP 429); IP başına giriş isteği hız sınırı
 - Roller: `viewer`, `test_expert`, `tenant_admin`, `admin`
 - 2FA (TOTP) + tek kullanımlık yedek kodlar
-- Oturum yönetimi: aktif oturum listesi, tek tek veya tümünü iptal
+- Oturum yönetimi: aktif oturum listesi, tek tek veya tümünü iptal; şifre değişince diğer oturumlar kapanır, mevcut oturum açık kalır
 - API anahtarı: `vk_` önekli, bcrypt hash, önek gösterimi, süre, iptal
 - Şifre politikası, şifre değiştirme
+- Güvenlik başlıkları (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy; HTTPS'te HSTS) ve ters vekil arkasında `X-Forwarded-Proto` ile `Secure` çerez
 
 **Varlıklar**
 - Proje, hedef (URL / alan adı / IP / CIDR), etiket, öncelik, not, sürüm no
@@ -59,9 +63,9 @@ Diğer ayarlar (`config.yaml`): eşzamanlılık, zaman aşımları, port listesi
 - Tarama profilleri (mod + modül seçimi)
 - Zamanlanmış taramalar (dakika aralığıyla)
 
-**Tarama motoru ve modüller (18 yerleşik + eklentiler)**
+**Tarama motoru ve modüller (19 yerleşik + eklentiler)**
 - Pasif: `dns` (kayıtlar + gerçek AXFR), `tls` (sertifika, kalan gün, zayıf protokol), `whois`, `ct` (crt.sh), `asn` (Team Cymru), `hibp` (alan adı ihlalleri), `cloud` (S3 öbek adları + CNAME bulut tespiti)
-- Kapsam gerektiren: `headers` (güvenlik başlıkları), `subdomain` (CT + sözlük çözümleme), `port` (TCP bağlantı taraması), `ad` (LDAP/LDAPS/Kerberos portları + anonim LDAP bağlaması), `iot` (MQTT anonim bağlantı, telnet banner'ı, RTSP), `mobil` (assetlinks.json + apple-app-site-association), `wireless` (UniFi/Omada denetleyici portları ve giriş sayfası; radyo taraması yapmaz), `sqli` (hata tabanlı ve mantıksal SQL enjeksiyonu şüphesi; tırnak + `1=1`/`1=2` karşılaştırması, veri çekmez), `xss` (yansıyan XSS şüphesi; işaretleyici + çalışmayan `<vktx>` etiketi, betik çalıştırmaz), `ssrf` (URL benzeri parametrelerde ad getirme hatası arayarak SSRF şüphesi). Üçü de yalnızca URL sorgu parametreleri, GET formları ve sayfadaki aynı alan adına giden parametreli bağlantıları dener; POST formlarına ve silme/çıkış gibi riskli bağlantılara dokunmaz, istek sayısını sınırlar.
+- Kapsam gerektiren: `headers` (güvenlik başlıkları), `subdomain` (CT + sözlük çözümleme), `port` (TCP bağlantı taraması), `ad` (LDAP/LDAPS/Kerberos portları + anonim LDAP bağlaması), `iot` (MQTT anonim bağlantı, telnet banner'ı, RTSP), `mobil` (assetlinks.json + apple-app-site-association), `wireless` (UniFi/Omada denetleyici portları ve giriş sayfası; radyo taraması yapmaz), `sqli` (hata tabanlı ve mantıksal SQL enjeksiyonu şüphesi; tırnak + `1=1`/`1=2` karşılaştırması, veri çekmez), `xss` (yansıyan XSS şüphesi; işaretleyici + çalışmayan `<vktx>` etiketi, betik çalıştırmaz), `ssrf` (URL benzeri parametrelerde ad getirme hatası arayarak SSRF şüphesi), `webshell` (mevcut webshell dosyası tespiti; bilinen dosya adlarına yalnızca GET atar ve yanıt gövdesinde webshell imzası arar; dosya yüklemez, komut çalıştırmaz, içerik dışarı aktarmaz). `sqli`, `xss`, `ssrf` yalnızca URL sorgu parametreleri, GET formları ve sayfadaki aynı alan adına giden parametreli bağlantıları dener; POST formlarına ve silme/çıkış gibi riskli bağlantılara dokunmaz, istek sayısını sınırlar.
 - Eklenti sistemi: `eklentiler/` klasöründeki `.py` dosyaları (veya `VEKTOR_PLUGIN_DIR`) açılışta modül olarak yüklenir; örnek: `robots` (`robots.txt` + `security.txt` denetimi)
 - Modül başına zaman aşımı, eşzamanlılık sınırı, hata izolasyonu, iptal
 - Modül açma/kapama ve öncelik ayarı (panelden, sonraki taramada geçerli)
@@ -96,7 +100,7 @@ Diğer ayarlar (`config.yaml`): eşzamanlılık, zaman aşımları, port listesi
 - 24 saat geçerli tokenlı indirme bağlantısı
 
 **Canlı akış ve olaylar**
-- WebSocket kanalları: `system`, `scan:{id}`, `finding:{id}`, `user:{id}`; token + kanal yetkisi, mesaj hız sınırı
+- WebSocket kanalları: `system` (yalnızca admin), `scan:{id}`, `finding:{id}`, `user:{id}`; token + kanal yetkisi + aktif oturum denetimi, mesaj hız sınırı
 - Outbox tablosu + arka plan göndericisi: olaylar önce DB'ye yazılır, sonra HMAC-SHA256 imzalı webhook'lara, e-postaya (SMTP) ve Telegram'a iletilir; başarısızlıkta ölü mektup kuyruğu
 - Olaylar: `finding.created`, `scan.completed`, `scan.error`, `retest.completed`, `webhook.test`
 

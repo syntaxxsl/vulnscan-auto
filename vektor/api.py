@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
@@ -32,6 +33,42 @@ from .kapsam import HedefHatasi, hedef_duzenle
 router = APIRouter()
 
 EPOSTA_DESENI = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# Giriş denemesi koruması: aynı IP + e-posta için 5 dakikada 5 hatalı denemeden sonra geçici kilit.
+GIRIS_DENEME_SINIRI = 5
+GIRIS_DENEME_PENCERESI = 300.0
+_giris_hatalari: dict[str, list[float]] = {}
+
+
+def _giris_anahtari(request: Request, eposta: str) -> str:
+    ip = request.client.host if request.client else "?"
+    return f"{ip}|{eposta}"
+
+
+def _giris_kilitli(anahtar: str) -> bool:
+    an = time.monotonic()
+    gecmis = [t for t in _giris_hatalari.get(anahtar, []) if an - t < GIRIS_DENEME_PENCERESI]
+    if len(_giris_hatalari) > 2000:
+        _giris_hatalari.clear()
+    _giris_hatalari[anahtar] = gecmis
+    return len(gecmis) >= GIRIS_DENEME_SINIRI
+
+
+def _giris_hatasi_kaydet(anahtar: str):
+    an = time.monotonic()
+    gecmis = [t for t in _giris_hatalari.get(anahtar, []) if an - t < GIRIS_DENEME_PENCERESI]
+    gecmis.append(an)
+    _giris_hatalari[anahtar] = gecmis
+
+
+def _giris_hatasi_temizle(anahtar: str):
+    _giris_hatalari.pop(anahtar, None)
+
+
+def _https_mi(request: Request) -> bool:
+    if request.url.scheme == "https":
+        return True
+    return request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https"
 
 
 # ------------------------------------------------------------------ yardımcılar
@@ -92,6 +129,12 @@ def _kullanici_bul(request: Request, oturum: Session) -> AktifKullanici:
         govde = guvenlik.token_coz(token, ayar, "erisim")
     except KimlikHatasi as hata:
         raise HTTPException(401, str(hata))
+    oturum_kaydi = None
+    if govde.get("sid"):
+        oturum_kaydi = oturum.query(ActiveSession).filter(ActiveSession.jti == govde.get("sid")).first()
+    if (not oturum_kaydi or oturum_kaydi.revoked_at or oturum_kaydi.expires_at <= simdi()
+            or oturum_kaydi.user_id != govde.get("sub")):
+        raise HTTPException(401, "Oturum sonlandırılmış; yeniden giriş yapın")
     kullanici = oturum.get(User, govde.get("sub"))
     if not kullanici or not kullanici.is_active or kullanici.deleted_at:
         raise HTTPException(401, "Kullanıcı aktif değil")
@@ -239,8 +282,15 @@ class ProfilIstek(BaseModel):
 def giris(istek: GirisIstek, request: Request, response: Response, oturum: Session = Depends(db_oturum)):
     ayar = request.app.state.ayar
     eposta = istek.email.strip().lower()
+    anahtar = _giris_anahtari(request, eposta)
+    if _giris_kilitli(anahtar):
+        denetim_yaz(oturum, tenant_id=None, user_id=None, action="giris_kilitli",
+                    entity_type="user", entity_id="", istek=request)
+        oturum.commit()
+        raise HTTPException(429, "Çok fazla başarısız giriş denemesi; birkaç dakika sonra tekrar deneyin")
     kullanici = oturum.query(User).filter(User.email == eposta, User.deleted_at.is_(None)).first()
     if not kullanici or not guvenlik.sifre_dogrula(istek.password, kullanici.password_hash):
+        _giris_hatasi_kaydet(anahtar)
         denetim_yaz(oturum, tenant_id=kullanici.tenant_id if kullanici else None,
                     user_id=kullanici.id if kullanici else None, action="giris_basarisiz",
                     entity_type="user", entity_id=kullanici.id if kullanici else "", istek=request)
@@ -255,13 +305,15 @@ def giris(istek: GirisIstek, request: Request, response: Response, oturum: Sessi
         if not guvenlik.totp_dogrula(sir or "", istek.totp_code):
             gecerli, kalan = guvenlik.yedek_kod_dogrula(istek.totp_code, kullanici.backup_codes)
             if not gecerli:
+                _giris_hatasi_kaydet(anahtar)
                 denetim_yaz(oturum, tenant_id=kullanici.tenant_id, user_id=kullanici.id,
                             action="giris_2fa_basarisiz", entity_type="user", entity_id=kullanici.id, istek=request)
                 oturum.commit()
                 raise HTTPException(401, "Doğrulama kodu geçersiz")
             kullanici.backup_codes = kalan
-    erisim, _ = guvenlik.erisim_tokeni_uret(kullanici, ayar)
+    _giris_hatasi_temizle(anahtar)
     yenileme, jti, bitis = guvenlik.yenileme_tokeni_uret(kullanici, ayar)
+    erisim, _ = guvenlik.erisim_tokeni_uret(kullanici, ayar, jti)
     oturum.add(ActiveSession(
         user_id=kullanici.id, jti=jti, device=(request.headers.get("user-agent") or "")[:120],
         ip=request.client.host if request.client else "", user_agent=(request.headers.get("user-agent") or "")[:300],
@@ -270,7 +322,7 @@ def giris(istek: GirisIstek, request: Request, response: Response, oturum: Sessi
     denetim_yaz(oturum, tenant_id=kullanici.tenant_id, user_id=kullanici.id, action="giris",
                 entity_type="user", entity_id=kullanici.id, istek=request)
     oturum.commit()
-    cerez_kur(response, erisim, yenileme, ayar, request.url.scheme == "https")
+    cerez_kur(response, erisim, yenileme, ayar, _https_mi(request))
     return {"access_token": erisim, "refresh_token": yenileme, "token_type": "bearer",
             "kullanici": kullanici_json(kullanici)}
 
@@ -293,13 +345,13 @@ def yenile(request: Request, response: Response, istek: YenilemeIstek | None = N
     if not kullanici or not kullanici.is_active or kullanici.deleted_at:
         raise HTTPException(401, "Kullanıcı aktif değil")
     kayit.revoked_at = simdi()  # yenileme tokenı rotasyonu
-    erisim, _ = guvenlik.erisim_tokeni_uret(kullanici, ayar)
     yeni_yenileme, jti, bitis = guvenlik.yenileme_tokeni_uret(kullanici, ayar)
+    erisim, _ = guvenlik.erisim_tokeni_uret(kullanici, ayar, jti)
     oturum.add(ActiveSession(
         user_id=kullanici.id, jti=jti, device=kayit.device, ip=kayit.ip, user_agent=kayit.user_agent, expires_at=bitis,
     ))
     oturum.commit()
-    cerez_kur(response, erisim, yeni_yenileme, ayar, request.url.scheme == "https")
+    cerez_kur(response, erisim, yeni_yenileme, ayar, _https_mi(request))
     return {"access_token": erisim, "refresh_token": yeni_yenileme, "token_type": "bearer",
             "kullanici": kullanici_json(kullanici)}
 
@@ -308,15 +360,29 @@ def yenile(request: Request, response: Response, istek: YenilemeIstek | None = N
 def cikis(request: Request, response: Response, istek: YenilemeIstek | None = None,
           kullanici: AktifKullanici = Depends(aktif), oturum: Session = Depends(db_oturum)):
     ayar = request.app.state.ayar
+    jtiler: set[str] = set()
+    # erişim tokenının bağlı olduğu oturumu da kapat (çıkışta token anında geçersiz olur)
+    bearer = request.headers.get("authorization", "")
+    for aday in (bearer[7:].strip() if bearer.lower().startswith("bearer ") else "", request.cookies.get("vektor_at") or ""):
+        if aday:
+            try:
+                sid = guvenlik.token_coz(aday, ayar, "erisim").get("sid")
+                if sid:
+                    jtiler.add(sid)
+            except KimlikHatasi:
+                pass
     token = (istek.refresh_token if istek else None) or request.cookies.get("vektor_rt")
     if token:
         try:
             govde = guvenlik.token_coz(token, ayar, "yenileme")
-            kayit = oturum.query(ActiveSession).filter(ActiveSession.jti == govde.get("jti")).first()
-            if kayit and not kayit.revoked_at:
-                kayit.revoked_at = simdi()
+            if govde.get("jti"):
+                jtiler.add(govde.get("jti"))
         except KimlikHatasi:
             pass
+    for jti in jtiler:
+        kayit = oturum.query(ActiveSession).filter(ActiveSession.jti == jti).first()
+        if kayit and not kayit.revoked_at:
+            kayit.revoked_at = simdi()
     denetim_yaz(oturum, tenant_id=kullanici.tenant_id, user_id=kullanici.id, action="cikis",
                 entity_type="user", entity_id=kullanici.id, istek=request)
     oturum.commit()
@@ -336,6 +402,7 @@ def ben(kullanici: AktifKullanici = Depends(aktif), oturum: Session = Depends(db
 @router.post("/api/auth/change-password")
 def sifre_degistir(istek: SifreDegistirIstek, request: Request,
                    kullanici: AktifKullanici = Depends(aktif), oturum: Session = Depends(db_oturum)):
+    ayar = request.app.state.ayar
     u = oturum.get(User, kullanici.id)
     if not guvenlik.sifre_dogrula(istek.eski_sifre, u.password_hash):
         raise HTTPException(400, "Mevcut şifre hatalı")
@@ -343,6 +410,18 @@ def sifre_degistir(istek: SifreDegistirIstek, request: Request,
     if hata:
         raise HTTPException(400, hata)
     u.password_hash = guvenlik.sifre_hashle(istek.yeni_sifre)
+    # şifre değişince diğer tüm oturumlar kapatılır; mevcut oturum açık kalır
+    mevcut_sid = None
+    bearer = request.headers.get("authorization", "")
+    token = bearer[7:].strip() if bearer.lower().startswith("bearer ") else request.cookies.get("vektor_at")
+    if token:
+        try:
+            mevcut_sid = guvenlik.token_coz(token, ayar, "erisim").get("sid")
+        except KimlikHatasi:
+            mevcut_sid = None
+    for s in oturum.query(ActiveSession).filter(ActiveSession.user_id == u.id, ActiveSession.revoked_at.is_(None)).all():
+        if s.jti != mevcut_sid:
+            s.revoked_at = simdi()
     denetim_yaz(oturum, tenant_id=u.tenant_id, user_id=u.id, action="sifre_degistir",
                 entity_type="user", entity_id=u.id, istek=request)
     oturum.commit()

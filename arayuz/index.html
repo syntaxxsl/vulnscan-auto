@@ -4,145 +4,337 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vektör — Güvenlik Tarama Platformu</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b82f6'/%3E%3Cpath d='M16 6l9 18h-5l-4-9-4 9H7z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M16 6l9 18h-5l-4-9-4 9H7z' fill='white'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#0b1220;--panel:#111a2e;--panel2:#16223a;--cizgi:#22304d;--metin:#e6edf7;--soluk:#8ea0bf;--vurgu:#3b82f6;--vurgu2:#60a5fa;--ok:#22c55e;--uyari:#f59e0b;--hata:#ef4444;--mor:#a855f7;--kritik:#dc2626;--yuksek:#f97316;--orta:#eab308;--dusuk:#3b82f6;--bilgi:#64748b}
-[data-tema="acik"]{--bg:#f1f5f9;--panel:#ffffff;--panel2:#f8fafc;--cizgi:#dbe3ee;--metin:#0f172a;--soluk:#5b6b84}
+:root{
+  --bg:#070b14;--bg2:#0a1120;--panel:#0f1729;--panel2:#141f36;--panel3:#1a2744;--cizgi:#1e2c47;--cizgi2:#2a3b5e;
+  --metin:#e8eef8;--soluk:#8a9bb8;--vurgu:#6366f1;--vurgu2:#818cf8;--cam:#22d3ee;
+  --ok:#10b981;--uyari:#f59e0b;--hata:#ef4444;
+  --kritik:#dc2626;--yuksek:#f97316;--orta:#eab308;--dusuk:#3b82f6;--bilgi:#64748b;
+  --golge:0 18px 50px rgba(0,0,0,.45);
+}
+[data-tema="acik"]{
+  --bg:#f3f6fb;--bg2:#eef2f8;--panel:#ffffff;--panel2:#f6f8fc;--panel3:#eef2fa;--cizgi:#dde4f0;--cizgi2:#c9d4e6;
+  --metin:#0f172a;--soluk:#5b6b84;--golge:0 18px 50px rgba(15,23,42,.12);
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--metin);font-size:14px;line-height:1.5}
-a{color:var(--vurgu2)}
+html,body{height:100%}
+body{margin:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--metin);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--vurgu2);text-decoration:none}
+a:hover{text-decoration:underline}
 .gizli{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{background:var(--panel2);border:1px solid var(--cizgi);border-radius:8px;padding:9px 11px;width:100%;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--vurgu)}
-textarea{resize:vertical;min-height:80px}
-label{display:block;font-size:12px;color:var(--soluk);margin:10px 0 4px;font-weight:600;letter-spacing:.02em}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--vurgu);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;text-decoration:none}
-.btn:hover{background:#2563eb}
-.btn.ikincil{background:var(--panel2);color:var(--metin);border:1px solid var(--cizgi)}
-.btn.ikincil:hover{border-color:var(--vurgu)}
-.btn.tehlike{background:#b91c1c}
-.btn.kucuk{padding:5px 9px;font-size:12px;border-radius:6px}
+input,select,textarea{background:var(--bg2);border:1px solid var(--cizgi);border-radius:9px;padding:10px 12px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--vurgu);box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+input::placeholder,textarea::placeholder{color:var(--soluk);opacity:.8}
+textarea{resize:vertical;min-height:84px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soluk) 50%),linear-gradient(135deg,var(--soluk) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+label{display:block;font-size:12px;color:var(--soluk);margin:12px 0 5px;font-weight:600;letter-spacing:.02em}
+label.secim{display:flex;gap:8px;align-items:center;margin:5px 0;color:var(--metin);font-weight:400}
+label.secim input{width:auto}
+code{background:var(--panel2);border:1px solid var(--cizgi);border-radius:5px;padding:1px 5px;font-size:12px}
+
+/* ---------- butonlar ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--vurgu);color:#fff;border:1px solid transparent;border-radius:9px;padding:9px 15px;font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:#4f46e5;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn.ikincil{background:var(--panel2);color:var(--metin);border-color:var(--cizgi)}
+.btn.ikincil:hover{border-color:var(--vurgu);background:var(--panel3)}
+.btn.hayalet{background:transparent;color:var(--soluk);border-color:transparent}
+.btn.hayalet:hover{background:var(--panel2);color:var(--metin)}
+.btn.tehlike{background:rgba(239,68,68,.12);color:#fca5a5;border-color:rgba(239,68,68,.35)}
+[data-tema="acik"] .btn.tehlike{color:#b91c1c}
+.btn.tehlike:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn.kucuk{padding:6px 10px;font-size:12px;border-radius:8px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
-/* giriş */
-.giris-ekran{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 20% 10%,#1e3a8a55,transparent),radial-gradient(800px 500px at 90% 90%,#7c3aed33,transparent),var(--bg);padding:20px}
-.giris-kart{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--cizgi);border-radius:16px;padding:30px;box-shadow:0 20px 60px #0008}
-.marka{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.02em}
-.marka .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#a855f7);display:grid;place-items:center;color:#fff;font-size:19px}
-.alt-yazi{color:var(--soluk);margin:4px 0 18px;font-size:13px}
-.hata-metni{color:var(--hata);font-size:13px;margin-top:10px;min-height:18px}
-/* uygulama */
-.uygulama{display:grid;grid-template-columns:228px 1fr;min-height:100vh}
-.yan{background:var(--panel);border-right:1px solid var(--cizgi);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
-.yan .marka{font-size:18px;margin:4px 8px 14px}
-.yan a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;color:var(--soluk);text-decoration:none;font-weight:600;cursor:pointer;border:0;background:none;text-align:left;width:100%}
-.yan a:hover{background:var(--panel2);color:var(--metin)}
-.yan a.secili{background:#3b82f622;color:var(--vurgu2)}
-.yan .bosluk{flex:1}
-.yan .kullanici{display:flex;align-items:center;gap:8px;padding:10px;border-top:1px solid var(--cizgi);margin-top:8px}
-.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7);display:grid;place-items:center;font-weight:700;color:#fff;font-size:12px;flex:none}
-.icerik-alani{display:flex;flex-direction:column;min-width:0}
-.ust{padding:18px 26px;border-bottom:1px solid var(--cizgi);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);position:sticky;top:0;z-index:5}
-.ust h1{margin:0;font-size:19px}
-.icerik{padding:22px 26px;max-width:1400px;width:100%}
-.kart{background:var(--panel);border:1px solid var(--cizgi);border-radius:12px;padding:18px;margin-bottom:16px}
-.kart h3{margin:0 0 12px;font-size:15px}
-.grid{display:grid;gap:14px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.sayac{background:var(--panel);border:1px solid var(--cizgi);border-radius:12px;padding:16px}
-.sayac .etiket{color:var(--soluk);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.sayac .deger{font-size:28px;font-weight:800;margin-top:4px}
-.sayac.vurgu .deger{color:var(--vurgu2)} .sayac.uyari .deger{color:var(--uyari)} .sayac.hata .deger{color:var(--hata)}
-table{width:100%;border-collapse:collapse}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--soluk);text-align:left;padding:8px 10px;border-bottom:1px solid var(--cizgi);white-space:nowrap}
-td{padding:10px;border-bottom:1px solid var(--cizgi);vertical-align:middle}
-tr:last-child td{border-bottom:0}
-tr.tiklanir:hover{background:var(--panel2);cursor:pointer}
-.tablo-sar{overflow:auto;margin:0 -18px -18px;padding:0 18px 6px}
-.rozet{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:var(--bilgi);white-space:nowrap}
-.rozet.critical,.rozet.kritik{background:var(--kritik)} .rozet.high,.rozet.yuksek{background:var(--yuksek)} .rozet.medium,.rozet.orta{background:var(--orta);color:#1c1917} .rozet.low,.rozet.dusuk{background:var(--dusuk)}
-.rozet.tamam,.rozet.completed,.rozet.onaylandi,.rozet.cozuldu{background:var(--ok)} .rozet.running,.rozet.calisiyor,.rozet.yeni{background:var(--vurgu)}
-.rozet.error,.rozet.hata,.rozet.critical2{background:var(--hata)} .rozet.pending,.rozet.bekliyor,.rozet.inceleniyor{background:var(--mor)}
-.rozet.timeout,.rozet.zaman_asimi,.rozet.ertelendi{background:var(--uyari);color:#1c1917} .rozet.cancelled,.rozet.iptal,.rozet.yanlis_alarm,.rozet.out_of_scope,.rozet.bilgi,.rozet.info{background:var(--bilgi)}
-.soluk{color:var(--soluk)} .kucuk-yazi{font-size:12px}
-.tek-satir{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.btn svg{width:15px;height:15px;flex:none}
+
+/* ---------- giriş ekranı ---------- */
+.giris-ekran{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:var(--bg)}
+.giris-sol{position:relative;overflow:hidden;padding:52px 56px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(900px 600px at 10% 0%,rgba(99,102,241,.35),transparent),radial-gradient(700px 500px at 100% 100%,rgba(34,211,238,.18),transparent),linear-gradient(160deg,#0b1226,#070b14 70%)}
+.giris-sol::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 30% 30%,#000 20%,transparent 75%);pointer-events:none}
+.giris-sol > *{position:relative;z-index:1}
+.giris-marka{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;letter-spacing:.01em;color:#fff}
+.giris-marka .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#22d3ee);display:grid;place-items:center;box-shadow:0 8px 24px rgba(99,102,241,.45)}
+.giris-marka .logo svg{width:22px;height:22px}
+.giris-sol h1{font-size:38px;line-height:1.15;margin:0 0 14px;color:#fff;letter-spacing:-.02em;max-width:520px}
+.giris-sol .alt{color:#a9b8d6;font-size:15px;max-width:460px;margin:0 0 30px}
+.giris-ozellikler{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}
+.giris-ozellikler li{display:flex;gap:12px;align-items:flex-start;color:#d7e1f5;font-size:14px}
+.giris-ozellikler .tik{width:22px;height:22px;border-radius:7px;background:rgba(16,185,129,.18);color:#34d399;display:grid;place-items:center;flex:none;margin-top:1px}
+.giris-ozellikler .tik svg{width:13px;height:13px}
+.giris-ozellikler small{display:block;color:#8ea0c0;font-size:12px}
+.giris-sol .dip{color:#7e90b3;font-size:12px}
+.giris-sag{display:flex;align-items:center;justify-content:center;padding:32px 24px;background:var(--bg)}
+.giris-kart{width:100%;max-width:410px}
+.giris-kart h2{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+.giris-kart .alt-yazi{margin:0 0 24px;color:var(--soluk);font-size:14px}
+.alan{position:relative}
+.alan .goz{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--soluk);cursor:pointer;padding:6px 8px;border-radius:7px;display:grid;place-items:center}
+.alan .goz:hover{color:var(--metin);background:var(--panel2)}
+.alan .goz svg{width:17px;height:17px}
+.alan input{padding-right:42px}
+.hata-metni{color:#fca5a5;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:14px}
+.hata-metni:empty{display:none}
+.giris-kart .btn.genis{width:100%;margin-top:18px;padding:11px 16px;font-size:14px}
+.giris-not{color:var(--soluk);font-size:12px;margin:22px 0 0;line-height:1.5}
+
+/* ---------- uygulama kabuğu ---------- */
+.uygulama{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.yan{background:var(--panel);border-right:1px solid var(--cizgi);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 12px 12px;z-index:30}
+.yan-marka{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;padding:4px 10px 18px;letter-spacing:.01em}
+.yan-marka .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#22d3ee);display:grid;place-items:center;color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.4)}
+.yan-marka .logo svg{width:19px;height:19px}
+.yan-marka small{display:block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--soluk)}
+.nav-grup{margin-bottom:14px}
+.nav-baslik{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--soluk);padding:0 12px 6px;opacity:.75}
+.yan nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--soluk);font-weight:600;font-size:13px;cursor:pointer;margin-bottom:2px;position:relative;transition:background .12s,color .12s}
+.yan nav a:hover{background:var(--panel2);color:var(--metin)}
+.yan nav a.secili{background:linear-gradient(90deg,rgba(99,102,241,.18),rgba(99,102,241,.05));color:#c7d2fe}
+[data-tema="acik"] .yan nav a.secili{color:#4338ca}
+.yan nav a.secili::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--vurgu)}
+.nav-ikon{width:22px;height:22px;display:grid;place-items:center;flex:none;border-radius:6px;background:rgba(255,255,255,.03);font-size:12px}
+.yan nav a.secili .nav-ikon{background:rgba(99,102,241,.22)}
+.yan .bosluk{flex:1;min-height:12px}
+.yan-kullanici{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--cizgi);background:var(--bg2);border-radius:12px}
+.avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#22d3ee);display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex:none}
+.yan-kullanici .ad{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yan-kullanici .rol{font-size:11px;color:var(--soluk)}
+.yan-kullanici .cikis{margin-left:auto;background:none;border:1px solid transparent;color:var(--soluk);border-radius:8px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;flex:none}
+.yan-kullanici .cikis:hover{color:#fca5a5;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08)}
+.yan-kullanici .cikis svg{width:15px;height:15px}
+.yan-perde{display:none;position:fixed;inset:0;background:rgba(2,6,15,.6);z-index:25}
+
+.ana{display:flex;flex-direction:column;min-width:0}
+.ust{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--cizgi)}
+.ust .menu-dugme{display:none;background:var(--panel);border:1px solid var(--cizgi);border-radius:9px;width:36px;height:36px;place-items:center;cursor:pointer;color:var(--metin)}
+.ust .baslik-alani{min-width:0;flex:1}
+.ust h1{margin:0;font-size:17px;letter-spacing:-.01em}
+.ust .ust-alt{font-size:12px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icerik{padding:24px 28px 48px;max-width:1360px;width:100%}
+.yukleniyor{display:flex;align-items:center;gap:10px;color:var(--soluk);padding:36px 8px;font-size:13px}
+.yukleniyor::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--cizgi2);border-top-color:var(--vurgu);animation:don .7s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
+
+/* ---------- kartlar / düzen ---------- */
+.kart{background:var(--panel);border:1px solid var(--cizgi);border-radius:14px;padding:20px;margin-bottom:16px}
+.kart-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 14px}
+.kart h3{margin:0 0 12px;font-size:14px;font-weight:700;letter-spacing:.01em}
+.kart-bas h3{margin:0}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.sayac{background:var(--panel);border:1px solid var(--cizgi);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;min-width:0}
+.sayac .ikon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(99,102,241,.14);color:var(--vurgu2)}
+.sayac .ikon svg{width:19px;height:19px}
+.sayac .etiket{color:var(--soluk);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.sayac .deger{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.sayac.vurgu .ikon{background:rgba(99,102,241,.16);color:#a5b4fc}
+.sayac.uyari .ikon{background:rgba(245,158,11,.14);color:#fbbf24}
+.sayac.hata .ikon{background:rgba(239,68,68,.14);color:#f87171}
+.sayac.ok .ikon{background:rgba(16,185,129,.14);color:#34d399}
+.arac-cubugu{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.arac-cubugu .sol{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1}
+.arac-cubugu .sag{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arac-cubugu input,.arac-cubugu select{width:auto;min-width:170px;padding:8px 12px}
+.arac-cubugu select{padding-right:32px}
 .dugme-grubu{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ust-sag{display:flex;gap:8px;align-items:center}
-.bos{text-align:center;color:var(--soluk);padding:26px 10px}
+.soluk{color:var(--soluk)}
+.kucuk-yazi{font-size:12px}
+.tek-satir{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.bos{text-align:center;color:var(--soluk);padding:30px 12px;font-size:13px}
+.bos svg{width:26px;height:26px;opacity:.5;display:block;margin:0 auto 8px}
+.geri{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--soluk);cursor:pointer;background:none;border:0;padding:6px 0;margin-bottom:10px}
+.geri:hover{color:var(--metin)}
+.geri svg{width:14px;height:14px}
+
+/* ---------- tablolar ---------- */
+.tablo-sar{overflow-x:auto;border:1px solid var(--cizgi);border-radius:11px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--soluk);text-align:left;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--cizgi);white-space:nowrap;font-weight:700}
+td{padding:11px 14px;border-bottom:1px solid var(--cizgi);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:rgba(99,102,241,.045)}
+tr.tiklanir{cursor:pointer}
+.sag-hiza{text-align:right}
+.hucre-ana{font-weight:600;color:var(--metin)}
+.hucre-alt{font-size:12px;color:var(--soluk);margin-top:2px}
+
+/* ---------- rozetler ---------- */
+.rozet{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:var(--bilgi);white-space:nowrap;line-height:1.4}
+.rozet::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.rozet.critical,.rozet.kritik{background:rgba(220,38,38,.16);color:#f87171}
+.rozet.high,.rozet.yuksek{background:rgba(249,115,22,.15);color:#fb923c}
+.rozet.medium,.rozet.orta{background:rgba(234,179,8,.15);color:#facc15}
+.rozet.low,.rozet.dusuk{background:rgba(59,130,246,.16);color:#60a5fa}
+.rozet.info,.rozet.bilgi{background:rgba(100,116,139,.2);color:#cbd5e1}
+[data-tema="acik"] .rozet.info,[data-tema="acik"] .rozet.bilgi{color:#475569}
+.rozet.tamam,.rozet.completed,.rozet.onaylandi,.rozet.cozuldu{background:rgba(16,185,129,.15);color:#34d399}
+.rozet.running,.rozet.calisiyor,.rozet.yeni{background:rgba(99,102,241,.18);color:#a5b4fc}
+.rozet.error,.rozet.hata{background:rgba(239,68,68,.16);color:#f87171}
+.rozet.pending,.rozet.bekliyor,.rozet.inceleniyor{background:rgba(168,85,247,.16);color:#c084fc}
+.rozet.timeout,.rozet.zaman_asimi,.rozet.ertelendi{background:rgba(245,158,11,.16);color:#fbbf24}
+.rozet.cancelled,.rozet.iptal,.rozet.yanlis_alarm,.rozet.out_of_scope{background:rgba(100,116,139,.2);color:#cbd5e1}
+[data-tema="acik"] .rozet.tamam,[data-tema="acik"] .rozet.completed,[data-tema="acik"] .rozet.onaylandi,[data-tema="acik"] .rozet.cozuldu{color:#047857}
+[data-tema="acik"] .rozet.critical,[data-tema="acik"] .rozet.kritik{color:#b91c1c}
+[data-tema="acik"] .rozet.high,[data-tema="acik"] .rozet.yuksek{color:#c2410c}
+[data-tema="acik"] .rozet.medium,[data-tema="acik"] .rozet.orta{color:#a16207}
+[data-tema="acik"] .rozet.low,[data-tema="acik"] .rozet.dusuk{color:#1d4ed8}
+[data-tema="acik"] .rozet.running,[data-tema="acik"] .rozet.calisiyor,[data-tema="acik"] .rozet.yeni{color:#4338ca}
+[data-tema="acik"] .rozet.pending,[data-tema="acik"] .rozet.bekliyor,[data-tema="acik"] .rozet.inceleniyor{color:#7e22ce}
+[data-tema="acik"] .rozet.timeout,[data-tema="acik"] .rozet.zaman_asimi,[data-tema="acik"] .rozet.ertelendi{color:#b45309}
+[data-tema="acik"] .rozet.cancelled,[data-tema="acik"] .rozet.iptal,[data-tema="acik"] .rozet.yanlis_alarm{color:#475569}
+
+/* ---------- panel öğeleri ---------- */
 .cubuk{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden;margin-top:6px}
 .cubuk > i{display:block;height:100%;border-radius:999px}
-.klar{display:flex;align-items:center;gap:8px;font-size:12px;margin:6px 0}
-.klar span:first-child{width:70px;color:var(--soluk)}
-.klar span:last-child{width:30px;text-align:right}
+.klar{display:flex;align-items:center;gap:10px;font-size:12px;margin:9px 0}
+.klar .klar-ad{width:64px;color:var(--soluk);font-weight:600}
 .klar .cubuk{flex:1;margin:0}
-.perde{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:100;overflow:auto}
-.kutu{background:var(--panel);border:1px solid var(--cizgi);border-radius:14px;padding:22px;width:100%;max-width:520px;box-shadow:0 20px 60px #000a}
-.kutu.genis{max-width:820px}
-.kutu h3{margin:0 0 12px}
-.modal-alt{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.toast-kok{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:200}
-.toast{background:var(--panel);border:1px solid var(--cizgi);border-left:4px solid var(--ok);border-radius:10px;padding:11px 15px;min-width:240px;max-width:380px;box-shadow:0 10px 30px #0007;font-size:13px}
-.toast.hata{border-left-color:var(--hata)}
-.sekme{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.sekme button{background:var(--panel);border:1px solid var(--cizgi);color:var(--soluk);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:13px}
-.sekme button.secili{color:var(--metin);border-color:var(--vurgu);background:var(--panel2)}
-.on-kutu{background:var(--panel2);border:1px solid var(--cizgi);border-radius:10px;padding:12px;margin:8px 0}
-pre.kanit{background:#0a0f1c;color:#cbd5e1;border:1px solid var(--cizgi);border-radius:8px;padding:11px;font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;margin:6px 0}
-[data-tema="acik"] pre.kanit{background:#0f172a}
-.satir{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.satir > *{flex:1} .satir > .btn{flex:none}
+.klar .klar-sayi{width:32px;text-align:right;font-weight:700}
+.saglik-liste{display:flex;flex-direction:column;gap:2px}
+.saglik-satir{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--cizgi);font-size:13px}
+.saglik-satir:last-child{border-bottom:0}
+.saglik-ad{font-weight:600;min-width:140px}
+.saglik-detay{color:var(--soluk);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .zaman-cizgi{list-style:none;padding:0;margin:0}
-.zaman-cizgi li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--cizgi)}
+.zaman-cizgi li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--cizgi);flex-wrap:wrap}
 .zaman-cizgi li:last-child{border-bottom:0}
 .nokta{width:9px;height:9px;border-radius:50%;background:var(--vurgu);flex:none}
-.nokta.tamam,.nokta.completed{background:var(--ok)} .nokta.hata,.nokta.error{background:var(--hata)} .nokta.zaman_asimi,.nokta.timeout{background:var(--uyari)}
-@media(max-width:800px){.uygulama{grid-template-columns:1fr}.yan{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--cizgi)}.yan .marka{margin:0 8px 0 0}.yan .bosluk{display:none}.yan .kullanici{border-top:0;margin:0;padding:6px}.icerik{padding:16px}.ust{padding:14px 16px}.tek-satir{max-width:180px}}
+.nokta.tamam,.nokta.completed{background:var(--ok)} .nokta.hata,.nokta.error{background:var(--hata)} .nokta.zaman_asimi,.nokta.timeout{background:var(--uyari)} .nokta.cancelled{background:var(--bilgi)}
+.zaman-ad{font-weight:700;min-width:110px}
+.on-kutu{background:var(--bg2);border:1px solid var(--cizgi);border-radius:10px;padding:12px;margin:8px 0}
+.kanit-kutu{background:#050912;border:1px solid var(--cizgi);border-radius:9px;padding:11px 12px;font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;margin:6px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cbd5e1}
+[data-tema="acik"] .kanit-kutu{background:#0f172a}
+.sekme{display:inline-flex;gap:4px;flex-wrap:wrap;padding:4px;background:var(--panel);border:1px solid var(--cizgi);border-radius:11px;margin-bottom:16px}
+.sekme button{background:none;border:0;color:var(--soluk);border-radius:8px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:13px}
+.sekme button:hover{color:var(--metin)}
+.sekme button.secili{background:var(--vurgu);color:#fff}
+.ust-bilgi{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ust-bilgi h2{margin:6px 2px 4px;font-size:19px;letter-spacing:-.01em;word-break:break-word}
+.meta-liste{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soluk);margin-top:8px}
+.meta-liste b{color:var(--metin);font-weight:600}
+.madde-liste{margin:6px 0 0;padding-left:18px;color:var(--soluk);font-size:12px;line-height:1.7}
+
+/* ---------- modal / toast ---------- */
+.perde{position:fixed;inset:0;background:rgba(2,6,15,.66);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:100;overflow:auto}
+.kutu{background:var(--panel);border:1px solid var(--cizgi2);border-radius:16px;padding:22px 24px;width:100%;max-width:540px;box-shadow:var(--golge);animation:kutu-gir .18s ease-out}
+.kutu.genis{max-width:840px}
+@keyframes kutu-gir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kutu-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.kutu-bas h3{margin:0;font-size:16px}
+.kutu-kapat{background:none;border:0;color:var(--soluk);cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.kutu-kapat:hover{background:var(--panel2);color:var(--metin)}
+.kutu-kapat svg{width:16px;height:16px}
+.modal-alt{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--cizgi)}
+.toast-kok{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{display:flex;align-items:flex-start;gap:9px;background:var(--panel);border:1px solid var(--cizgi2);border-left:4px solid var(--ok);border-radius:11px;padding:12px 15px;min-width:260px;max-width:400px;box-shadow:var(--golge);font-size:13px;animation:kutu-gir .18s ease-out}
+.toast.hata{border-left-color:var(--hata)}
+.toast .toast-tik{width:18px;height:18px;flex:none;border-radius:50%;background:rgba(16,185,129,.18);color:#34d399;display:grid;place-items:center;font-size:11px;font-weight:700}
+.toast.hata .toast-tik{background:rgba(239,68,68,.18);color:#f87171}
+
+/* ---------- duyarlı ---------- */
+@media(max-width:1080px){
+  .giris-ekran{grid-template-columns:1fr}
+  .giris-sol{display:none}
+}
+@media(max-width:900px){
+  .uygulama{grid-template-columns:1fr}
+  .yan{position:fixed;left:0;top:0;bottom:0;width:268px;height:100vh;transform:translateX(-105%);transition:transform .2s ease;box-shadow:var(--golge)}
+  .yan.acik{transform:none}
+  .yan.perde-acik{display:block}
+  .ust{padding:12px 16px}
+  .ust .menu-dugme{display:grid}
+  .icerik{padding:16px 16px 40px}
+  .tek-satir{max-width:220px}
+  .arac-cubugu input,.arac-cubugu select{min-width:140px;flex:1}
+}
 </style>
 </head>
 <body>
 
+<!-- ================= GİRİŞ ================= -->
 <div id="giris" class="giris-ekran">
-  <div class="giris-kart">
-    <div class="marka"><span class="logo">▲</span> Vektör</div>
-    <div class="alt-yazi">Güvenlik tarama ve bulgu yönetim paneli</div>
-    <form id="giris-form">
-      <label for="g-eposta">E-posta</label>
-      <input id="g-eposta" type="email" autocomplete="username" required placeholder="admin@vektor.local">
-      <label for="g-sifre">Şifre</label>
-      <input id="g-sifre" type="password" autocomplete="current-password" required placeholder="••••••••">
-      <div id="totp-alan" class="gizli">
-        <label for="g-totp">İki adımlı doğrulama kodu</label>
-        <input id="g-totp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 haneli kod veya yedek kod">
-      </div>
-      <div class="hata-metni" id="giris-hata"></div>
-      <button class="btn" style="width:100%;justify-content:center;margin-top:6px" type="submit">Giriş yap</button>
-    </form>
-    <p class="alt-yazi" style="margin-top:16px;font-size:12px">Yalnızca sahibi olduğunuz veya yazılı izin aldığınız sistemleri test edin.</p>
-  </div>
+  <section class="giris-sol">
+    <div class="giris-marka">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 16h-4.4L12 11.2 8.4 19H4z" fill="#fff"/></svg></span>
+      Vektör
+    </div>
+    <div>
+      <h1>Güvenlik taramalarınızı tek panelden yönetin.</h1>
+      <p class="alt">Hedeflerinizi kaydedin, taramayı başlatın, bulguları kanıtlarıyla izleyin ve imzalı raporlar üretin.</p>
+      <ul class="giris-ozellikler">
+        <li><span class="tik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span><span>19 yerleşik tarama modülü<small>Ağ, web, bulut, mobil ve kablosuz alanlarında zararsız tespit</small></span></li>
+        <li><span class="tik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span><span>Kanıt zinciri ve RSA imzalı raporlar<small>PDF, HTML, JSON, CSV ve Markdown çıktıları</small></span></li>
+        <li><span class="tik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span><span>Zamanlanmış tarama, retest ve bildirim<small>E-posta, Telegram, webhook ve AI analisti desteği</small></span></li>
+      </ul>
+    </div>
+    <div class="dip">Yalnızca sahibi olduğunuz veya yazılı izin aldığınız sistemleri test edin.</div>
+  </section>
+
+  <section class="giris-sag">
+    <div class="giris-kart">
+      <h2>Panele giriş</h2>
+      <p class="alt-yazi">Hesabınızla devam edin.</p>
+      <form id="giris-form">
+        <label for="g-eposta">E-posta</label>
+        <input id="g-eposta" type="email" autocomplete="username" required placeholder="ornek@firma.com">
+        <label for="g-sifre">Şifre</label>
+        <div class="alan">
+          <input id="g-sifre" type="password" autocomplete="current-password" required placeholder="Şifreniz">
+          <button type="button" class="goz" id="sifre-goster" title="Şifreyi göster" aria-label="Şifreyi göster">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div id="totp-alan" class="gizli">
+          <label for="g-totp">İki adımlı doğrulama kodu</label>
+          <input id="g-totp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 haneli kod veya yedek kod">
+        </div>
+        <div class="hata-metni" id="giris-hata" role="alert"></div>
+        <button class="btn genis" id="giris-btn" type="submit">Giriş yap</button>
+      </form>
+      <p class="giris-not">Şifrenizi unuttuysanız sistem yöneticinize başvurun. Oturumunuz 15 dakikada bir kendiliğinden yenilenir.</p>
+    </div>
+  </section>
 </div>
 
+<!-- ================= UYGULAMA ================= -->
 <div id="uygulama" class="uygulama gizli">
-  <aside class="yan">
-    <div class="marka"><span class="logo">▲</span> Vektör</div>
+  <aside class="yan" id="yan">
+    <div class="yan-marka">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 16h-4.4L12 11.2 8.4 19H4z" fill="#fff"/></svg></span>
+      <span>Vektör<small>Güvenlik platformu</small></span>
+    </div>
     <nav id="menu"></nav>
     <div class="bosluk"></div>
-    <div class="kullanici">
+    <div class="yan-kullanici">
       <div class="avatar" id="avatar-harf">V</div>
       <div style="min-width:0;flex:1">
-        <div id="kullanici-ad" class="tek-satir" style="font-weight:700;font-size:13px"></div>
-        <div id="kullanici-rol" class="kucuk-yazi soluk"></div>
+        <div class="ad" id="kullanici-ad"></div>
+        <div class="rol" id="kullanici-rol"></div>
       </div>
-      <button class="btn ikincil kucuk" onclick="cikisYap()" title="Çıkış yap">⎋</button>
+      <button class="cikis" onclick="cikisYap()" title="Çıkış yap" aria-label="Çıkış yap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
     </div>
   </aside>
-  <div class="icerik-alani">
+  <div class="yan-perde" id="yan-perde" onclick="yanKapat()"></div>
+
+  <div class="ana">
     <header class="ust">
-      <h1 id="sayfa-baslik">Panel</h1>
-      <div class="ust-sag">
-        <button class="btn ikincil kucuk" onclick="temaDegistir()" title="Temayı değiştir">◐ Tema</button>
+      <button class="menu-dugme" onclick="yanAc()" aria-label="Menüyü aç">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="baslik-alani">
+        <h1 id="sayfa-baslik">Panel</h1>
+        <div class="ust-alt" id="sayfa-alt"></div>
       </div>
+      <button class="btn ikincil kucuk" onclick="temaDegistir()" title="Temayı değiştir" id="tema-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+        <span>Tema</span>
+      </button>
     </header>
     <main class="icerik" id="icerik"></main>
   </div>
@@ -153,23 +345,31 @@ pre.kanit{background:#0a0f1c;color:#cbd5e1;border:1px solid var(--cizgi);border-
 
 <script>
 'use strict';
-/* ------------------------------------------------------------------ temel */
-const $ = (s, k=document) => k.querySelector(s);
-const $$ = (s, k=document) => [...k.querySelectorAll(s)];
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ONEM_AD = {critical:'Kritik', high:'Yüksek', medium:'Orta', low:'Düşük', info:'Bilgi'};
-const DURUM_AD = {pending:'Bekliyor', running:'Çalışıyor', completed:'Tamamlandı', error:'Hata', cancelled:'İptal edildi', paused:'Duraklatıldı'};
-const BULGU_DURUM = {yeni:'Yeni', inceleniyor:'İnceleniyor', onaylandi:'Onaylandı', yanlis_alarm:'Yanlış alarm', cozuldu:'Çözüldü', ertelendi:'Ertelendi', istismar_edildi:'İstismar edildi', ele_gecirildi:'Ele geçirildi'};
-const MODUL_DURUM = {running:'Çalışıyor', completed:'Tamam', error:'Hata', timeout:'Zaman aşımı', cancelled:'İptal'};
-const ROL_AD = {viewer:'İzleyici', test_expert:'Test uzmanı', tenant_admin:'Kiracı yöneticisi', admin:'Yönetici'};
+/* ================================================================== temel */
+const $ = (s, k = document) => k.querySelector(s);
+const $$ = (s, k = document) => [...k.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const ONEM_AD = {critical: 'Kritik', high: 'Yüksek', medium: 'Orta', low: 'Düşük', info: 'Bilgi'};
+const DURUM_AD = {pending: 'Bekliyor', running: 'Çalışıyor', completed: 'Tamamlandı', error: 'Hata', cancelled: 'İptal edildi', paused: 'Duraklatıldı'};
+const BULGU_DURUM = {yeni: 'Yeni', inceleniyor: 'İnceleniyor', onaylandi: 'Onaylandı', yanlis_alarm: 'Yanlış alarm', cozuldu: 'Çözüldü', ertelendi: 'Ertelendi', istismar_edildi: 'İstismar edildi', ele_gecirildi: 'Ele geçirildi'};
+const MODUL_DURUM = {running: 'Çalışıyor', completed: 'Tamam', error: 'Hata', timeout: 'Zaman aşımı', cancelled: 'İptal'};
+const ROL_AD = {viewer: 'İzleyici', test_expert: 'Test uzmanı', tenant_admin: 'Kiracı yöneticisi', admin: 'Yönetici'};
+const IKONLAR = {
+  gri: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
+  kapat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  arti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+};
 let ben = null;
 let aktifGorunum = null;
+let aktifVeri = null;
 let taramaWS = null;
+const onbellek = {};
 
-function bildir(mesaj, tur='ok') {
+/* ================================================================== yardımcılar */
+function bildir(mesaj, tur = 'ok') {
   const d = document.createElement('div');
   d.className = 'toast' + (tur === 'hata' ? ' hata' : '');
-  d.textContent = mesaj;
+  d.innerHTML = `<span class="toast-tik">${tur === 'hata' ? '!' : '✓'}</span><span>${esc(mesaj)}</span>`;
   $('#toast-kok').appendChild(d);
   setTimeout(() => d.remove(), 4500);
 }
@@ -200,31 +400,38 @@ function tarih(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return esc(iso);
-  return d.toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  return d.toLocaleString('tr-TR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
 }
 const rozet = (metin, sinif) => `<span class="rozet ${esc(sinif || '')}">${esc(metin)}</span>`;
 const onemRozet = s => rozet(ONEM_AD[s] || s, s);
 const durumRozet = s => rozet(DURUM_AD[s] || s, s);
 const modulRozet = s => rozet(MODUL_DURUM[s] || s, s);
+const bosSatir = (kolon, metin) => `<tr><td colspan="${kolon}" class="bos">${esc(metin)}</td></tr>`;
 
-/* ------------------------------------------------------------------ modal */
+/* ================================================================== modal */
 function modalKapat(e) {
   if (e && e.target !== e.currentTarget) return;
   $('#modal-kok').innerHTML = '';
 }
-function modal(baslik, icerik, onSubmit, genis = false) {
-  $('#modal-kok').innerHTML = `<div class="perde" onclick="modalKapat(event)"><div class="kutu ${genis ? 'genis' : ''}" onclick="event.stopPropagation()">
-    <h3>${esc(baslik)}</h3><form id="modal-form">${icerik}
+function modal(baslik, icerik, onSubmit, genis = false, dugmeAd = 'Kaydet') {
+  $('#modal-kok').innerHTML = `<div class="perde" onclick="modalKapat(event)"><div class="kutu ${genis ? 'genis' : ''}" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+    <div class="kutu-bas"><h3>${esc(baslik)}</h3><button type="button" class="kutu-kapat" onclick="modalKapat()" aria-label="Kapat">${IKONLAR.kapat}</button></div>
+    <form id="modal-form">${icerik}
     <div class="modal-alt"><button type="button" class="btn ikincil" onclick="modalKapat()">Vazgeç</button>
-    <button class="btn" type="submit">Kaydet</button></div></form></div></div>`;
+    <button class="btn" type="submit">${esc(dugmeAd)}</button></div></form></div></div>`;
   $('#modal-form').onsubmit = async e => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type=submit]');
+    if (btn) btn.disabled = true;
     try { await onSubmit(new FormData(e.target)); modalKapat(); }
     catch (h) { bildir(h.message, 'hata'); }
+    finally { if (btn) btn.disabled = false; }
   };
+  const ilk = $('#modal-form input:not([type=hidden]), #modal-form select, #modal-form textarea');
+  if (ilk) setTimeout(() => ilk.focus(), 30);
 }
 
-/* ------------------------------------------------------------------ tema */
+/* ================================================================== tema */
 function temaUygula() {
   const t = localStorage.getItem('vektor-tema') || 'koyu';
   document.documentElement.dataset.tema = t;
@@ -236,7 +443,7 @@ function temaDegistir() {
 }
 temaUygula();
 
-/* ------------------------------------------------------------------ giriş */
+/* ================================================================== giriş */
 function girisGoster() {
   $('#uygulama').classList.add('gizli');
   $('#giris').classList.remove('gizli');
@@ -246,12 +453,13 @@ function girisGoster() {
 async function girisYap(e) {
   e.preventDefault();
   const hataEl = $('#giris-hata');
+  const btn = $('#giris-btn');
   hataEl.textContent = '';
-  const govde = {$: 0};
   const eposta = $('#g-eposta').value.trim(), sifre = $('#g-sifre').value;
   const totp = $('#g-totp').value.trim();
+  btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
   try {
-    const y = await api('/api/auth/login', {method: 'POST', body: {email: eposta, password: sifre, totp_code: totp || null}});
+    await api('/api/auth/login', {method: 'POST', body: {email: eposta, password: sifre, totp_code: totp || null}});
     ben = await api('/api/auth/me');
     $('#g-sifre').value = ''; $('#g-totp').value = '';
     $('#totp-alan').classList.add('gizli');
@@ -263,6 +471,8 @@ async function girisYap(e) {
       $('#g-totp').focus();
     }
     hataEl.textContent = h.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Giriş yap';
   }
 }
 async function cikisYap() {
@@ -270,26 +480,33 @@ async function cikisYap() {
   girisGoster();
 }
 
-/* ------------------------------------------------------------------ menü */
+/* ================================================================== menü / yönlendirme */
 const MENU = [
-  {id: 'panel', ad: 'Panel', ikon: '▦'},
-  {id: 'projeler', ad: 'Projeler', ikon: '▣'},
-  {id: 'hedefler', ad: 'Hedefler', ikon: '◎'},
-  {id: 'taramalar', ad: 'Taramalar', ikon: '⌁'},
-  {id: 'bulgular', ad: 'Bulgular', ikon: '!'},
-  {id: 'raporlar', ad: 'Raporlar', ikon: '▤'},
-  {id: 'profiller', ad: 'Profiller', ikon: '❖'},
-  {id: 'kapsam', ad: 'Kapsam', ikon: '⬚'},
-  {id: 'zamanlanmis', ad: 'Zamanlanmış', ikon: '◷'},
-  {id: 'hesap', ad: 'Hesabım', ikon: '☺'},
-  {id: 'kullanicilar', ad: 'Kullanıcılar', ikon: '♟', izin: 'users'},
-  {id: 'denetim', ad: 'Denetim kaydı', ikon: '≡', izin: 'audit'},
-  {id: 'ayarlar', ad: 'Ayarlar', ikon: '⚙', izin: 'settings'},
+  {grup: 'Genel', id: 'panel', ad: 'Panel', ikon: '▦', alt: 'Özet, son taramalar ve sistem durumu'},
+  {grup: 'Genel', id: 'projeler', ad: 'Projeler', ikon: '▣', alt: 'Projeleri yönetin'},
+  {grup: 'Genel', id: 'hedefler', ad: 'Hedefler', ikon: '◎', alt: 'Taranacak alan adları, IP ve URL adresleri'},
+  {grup: 'Güvenlik', id: 'taramalar', ad: 'Taramalar', ikon: '⌁', alt: 'Tarama geçmişi ve canlı durum'},
+  {grup: 'Güvenlik', id: 'bulgular', ad: 'Bulgular', ikon: '!', alt: 'Tüm bulgular, önem ve durum filtreleri'},
+  {grup: 'Güvenlik', id: 'raporlar', ad: 'Raporlar', ikon: '▤', alt: 'İmzalı raporlar ve doğrulama'},
+  {grup: 'Güvenlik', id: 'profiller', ad: 'Profiller', ikon: '❖', alt: 'Modül seçimli tarama profilleri'},
+  {grup: 'Güvenlik', id: 'kapsam', ad: 'Kapsam', ikon: '⬚', alt: 'İzinli ve yasaklı hedef listeleri'},
+  {grup: 'Güvenlik', id: 'zamanlanmis', ad: 'Zamanlanmış', ikon: '◷', alt: 'Belirli aralıklarla otomatik tarama'},
+  {grup: 'Yönetim', id: 'kullanicilar', ad: 'Kullanıcılar', ikon: '♟', izin: 'users', alt: 'Kullanıcılar, roller ve 2FA durumu'},
+  {grup: 'Yönetim', id: 'denetim', ad: 'Denetim kaydı', ikon: '≡', izin: 'audit', alt: 'Değiştirilemez işlem günlüğü'},
+  {grup: 'Yönetim', id: 'ayarlar', ad: 'Ayarlar', ikon: '⚙', izin: 'settings', alt: 'Modüller, SLA, saklama, API anahtarları ve webhook'},
+  {grup: 'Hesap', id: 'hesap', ad: 'Hesabım', ikon: '☺', alt: 'Şifre, iki adımlı doğrulama ve oturumlar'},
 ];
+const EK_BASLIK = {tarama: 'Tarama detayı', bulgu: 'Bulgu detayı'};
+
 function menuyuCiz() {
   const izinler = ben.izinler || [];
-  $('#menu').innerHTML = MENU.filter(m => !m.izin || izinler.includes(m.izin))
-    .map(m => `<a data-id="${m.id}" onclick="git('${m.id}')"><span style="width:18px;text-align:center">${m.ikon}</span> ${esc(m.ad)}</a>`).join('');
+  const gruplar = [];
+  MENU.filter(m => !m.izin || izinler.includes(m.izin)).forEach(m => {
+    const son = gruplar[gruplar.length - 1];
+    if (son && son.ad === m.grup) son.oge.push(m); else gruplar.push({ad: m.grup, oge: [m]});
+  });
+  $('#menu').innerHTML = gruplar.map(g => `<div class="nav-grup"><div class="nav-baslik">${esc(g.ad)}</div>` +
+    g.oge.map(m => `<a data-id="${m.id}" onclick="git('${m.id}')"><span class="nav-ikon">${m.ikon}</span>${esc(m.ad)}</a>`).join('') + '</div>').join('');
   $('#kullanici-ad').textContent = ben.full_name || ben.email;
   $('#kullanici-rol').textContent = ROL_AD[ben.role] || ben.role;
   $('#avatar-harf').textContent = (ben.full_name || ben.email || 'V').slice(0, 1).toUpperCase();
@@ -300,16 +517,20 @@ function uygulamaBaslat() {
   $('#uygulama').classList.remove('gizli');
   git('panel');
 }
+function yanAc() { $('#yan').classList.add('acik'); $('#yan-perde').style.display = 'block'; }
+function yanKapat() { $('#yan').classList.remove('acik'); $('#yan-perde').style.display = 'none'; }
 
-/* ------------------------------------------------------------------ yönlendirme */
 async function git(gorunum, veri) {
   aktifGorunum = gorunum;
+  aktifVeri = veri;
   if (taramaWS) { taramaWS.close(); taramaWS = null; }
+  yanKapat();
   $$('#menu a').forEach(a => a.classList.toggle('secili', a.dataset.id === gorunum));
   const baslik = MENU.find(m => m.id === gorunum);
-  $('#sayfa-baslik').textContent = gorunum === 'tarama' ? 'Tarama detayı' : gorunum === 'bulgu' ? 'Bulgu detayı' : (baslik ? baslik.ad : 'Vektör');
+  $('#sayfa-baslik').textContent = EK_BASLIK[gorunum] || (baslik ? baslik.ad : 'Vektör');
+  $('#sayfa-alt').textContent = baslik ? baslik.alt : '';
   const k = $('#icerik');
-  k.innerHTML = '<div class="bos">Yükleniyor…</div>';
+  k.innerHTML = '<div class="yukleniyor">Yükleniyor…</div>';
   try {
     if (gorunum === 'panel') await panelCiz();
     else if (gorunum === 'projeler') await projelerCiz();
@@ -331,132 +552,159 @@ async function git(gorunum, veri) {
   }
 }
 
-/* ------------------------------------------------------------------ panel */
+/* ================================================================== panel */
+const SAYAC_IKON = {
+  proje: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  hedef: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+  tarama: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
+  bulgu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16h.01"/></svg>',
+  sla: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+};
+const BILESEN_AD = {veritabani: 'Veritabanı', tarama_motoru: 'Tarama motoru', websocket: 'WebSocket', rapor_dizini: 'Rapor dizini', proxy: 'Proxy', moduller: 'Modüller', bildirim_kanallari: 'Bildirim kanalları', ai_analisti: 'AI analisti'};
+function bilesenDetay(ad, b) {
+  if (b.mesaj) return b.mesaj;
+  const parca = [];
+  if (ad === 'veritabani') parca.push(b.tur === 'sqlite' ? 'SQLite' : String(b.tur || '').toUpperCase());
+  if (ad === 'tarama_motoru') parca.push('çalışan tarama: ' + (b.calisan_taramalar ?? 0));
+  if (ad === 'websocket') parca.push('bağlı istemci: ' + (b.bagli ?? 0));
+  if (ad === 'rapor_dizini') parca.push(b.yol || '');
+  if (ad === 'proxy') parca.push(b.etkin ? 'etkin' : 'kapalı');
+  if (ad === 'moduller') parca.push((b.sayi ?? 0) + ' modül, ' + (b.eklenti ?? 0) + ' eklenti');
+  if (ad === 'bildirim_kanallari') parca.push('e-posta: ' + (b.eposta ? 'açık' : 'kapalı') + ', Telegram: ' + (b.telegram ? 'açık' : 'kapalı'));
+  if (ad === 'ai_analisti') parca.push(b.etkin ? ('AI servisi açık' + (b.model ? ' (' + b.model + ')' : '')) : 'yerel kural tabanlı');
+  return parca.filter(Boolean).join(' • ');
+}
 async function panelCiz() {
-  const d = await api('/api/dashboard');
+  const [d, saglik] = await Promise.all([api('/api/dashboard'), api('/api/health').catch(() => null)]);
   const s = d.sayaclar;
   const toplamOnem = Object.values(d.onem).reduce((a, b) => a + b, 0) || 1;
   const onemRenk = {critical: 'var(--kritik)', high: 'var(--yuksek)', medium: 'var(--orta)', low: 'var(--dusuk)', info: 'var(--bilgi)'};
   const cubuklar = Object.keys(ONEM_AD).map(o => `
-    <div class="klar"><span>${ONEM_AD[o]}</span><div class="cubuk"><i style="width:${Math.round((d.onem[o] || 0) / toplamOnem * 100)}%;background:${onemRenk[o]}"></i></div><span>${d.onem[o] || 0}</span></div>`).join('');
+    <div class="klar"><span class="klar-ad">${ONEM_AD[o]}</span><div class="cubuk"><i style="width:${Math.round((d.onem[o] || 0) / toplamOnem * 100)}%;background:${onemRenk[o]}"></i></div><span class="klar-sayi">${d.onem[o] || 0}</span></div>`).join('');
+  const saglikHTML = saglik ? Object.entries(saglik.bilesenler).map(([ad, b]) => `
+      <div class="saglik-satir"><span class="saglik-ad">${esc(BILESEN_AD[ad] || ad)}</span><span class="saglik-detay" title="${esc(bilesenDetay(ad, b))}">${esc(bilesenDetay(ad, b))}</span>${rozet(b.durum === 'ok' ? 'Çalışıyor' : 'Sorun', b.durum === 'ok' ? 'tamam' : 'hata')}</div>`).join('')
+    : '<div class="bos">Sistem durumu alınamadı.</div>';
   const taramaSatir = d.son_taramalar.length ? d.son_taramalar.map(t => `<tr class="tiklanir" onclick="git('tarama','${t.id}')">
-      <td class="tek-satir">${esc(t.hedef)}</td><td>${durumRozet(t.status)}</td><td>${esc(t.mode)}</td><td class="kucuk-yazi soluk">${tarih(t.created_at)}</td></tr>`).join('')
-    : '<tr><td colspan="4" class="bos">Henüz tarama yok.</td></tr>';
+      <td><div class="hucre-ana tek-satir">${esc(t.hedef)}</div><div class="hucre-alt">${esc(t.mode)}</div></td>
+      <td>${durumRozet(t.status)}</td><td class="kucuk-yazi soluk">${tarih(t.created_at)}</td></tr>`).join('')
+    : bosSatir(3, 'Henüz tarama yok.');
   const bulguSatir = d.son_bulgular.length ? d.son_bulgular.map(b => `<tr class="tiklanir" onclick="git('bulgu','${b.id}')">
-      <td>${onemRozet(b.severity)}</td><td><div class="tek-satir">${esc(b.title)}</div><div class="kucuk-yazi soluk tek-satir">${esc(b.hedef)}</div></td>
+      <td>${onemRozet(b.severity)}</td><td><div class="hucre-ana tek-satir">${esc(b.title)}</div><div class="hucre-alt tek-satir">${esc(b.hedef)}</div></td>
       <td class="kucuk-yazi soluk">${tarih(b.created_at)}</td></tr>`).join('')
-    : '<tr><td colspan="3" class="bos">Henüz bulgu yok.</td></tr>';
+    : bosSatir(3, 'Henüz bulgu yok.');
   $('#icerik').innerHTML = `
-    <div class="grid g4" style="margin-bottom:16px">
-      <div class="sayac vurgu"><div class="etiket">Proje</div><div class="deger">${s.proje}</div></div>
-      <div class="sayac"><div class="etiket">Hedef</div><div class="deger">${s.hedef}</div></div>
-      <div class="sayac"><div class="etiket">Tarama</div><div class="deger">${s.tarama}</div></div>
-      <div class="sayac"><div class="etiket">Açık bulgu</div><div class="deger">${s.acik_bulgu}</div></div>
-      <div class="sayac ${s.sla_ihlali ? 'hata' : ''}"><div class="etiket">SLA ihlali</div><div class="deger">${s.sla_ihlali}</div></div>
-    </div>
-    <div class="grid g2">
-      <div class="kart"><h3>Önem dağılımı (açık bulgular)</h3>${bulgularVarsaCubuk(cubuklar)}</div>
-      <div class="kart"><h3>Hızlı işlemler</h3>
-        <div class="dugme-grubu">
-          <button class="btn" onclick="git('hedefler')">Yeni tarama başlat</button>
-          <button class="btn ikincil" onclick="git('bulgular')">Bulguları gör</button>
-          <button class="btn ikincil" onclick="git('raporlar')">Rapor üret</button>
-        </div>
-        <p class="kucuk-yazi soluk" style="margin:14px 0 0">Rol: ${esc(ROL_AD[ben.role] || ben.role)} • Kiracı: ${esc(ben.tenant_id.slice(0, 8))}…</p>
+    <div class="arac-cubugu">
+      <div class="sol"><span class="kucuk-yazi soluk">Rolünüz: <b style="color:var(--metin)">${esc(ROL_AD[ben.role] || ben.role)}</b></span></div>
+      <div class="sag">
+        <button class="btn ikincil" onclick="git('bulgular')">Bulguları gör</button>
+        <button class="btn" onclick="git('hedefler')">Tarama başlat</button>
       </div>
     </div>
-    <div class="kart"><h3>Son taramalar</h3><div class="tablo-sar"><table>
-      <thead><tr><th>Hedef</th><th>Durum</th><th>Mod</th><th>Tarih</th></tr></thead><tbody>${taramaSatir}</tbody></table></div></div>
-    <div class="kart"><h3>Son bulgular</h3><div class="tablo-sar"><table>
-      <thead><tr><th>Önem</th><th>Bulgu</th><th>Tarih</th></tr></thead><tbody>${bulguSatir}</tbody></table></div></div>`;
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="sayac vurgu"><div class="ikon">${SAYAC_IKON.proje}</div><div><div class="etiket">Proje</div><div class="deger">${s.proje}</div></div></div>
+      <div class="sayac ok"><div class="ikon">${SAYAC_IKON.hedef}</div><div><div class="etiket">Hedef</div><div class="deger">${s.hedef}</div></div></div>
+      <div class="sayac vurgu"><div class="ikon">${SAYAC_IKON.tarama}</div><div><div class="etiket">Tarama</div><div class="deger">${s.tarama}</div></div></div>
+      <div class="sayac uyari"><div class="ikon">${SAYAC_IKON.bulgu}</div><div><div class="etiket">Açık bulgu</div><div class="deger">${s.acik_bulgu}</div></div></div>
+      <div class="sayac ${s.sla_ihlali ? 'hata' : ''}"><div class="ikon">${SAYAC_IKON.sla}</div><div><div class="etiket">SLA ihlali</div><div class="deger">${s.sla_ihlali}</div></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="kart"><div class="kart-bas"><h3>Önem dağılımı</h3><span class="kucuk-yazi soluk">açık bulgular</span></div>${toplamOnem ? cubuklar : '<div class="bos">Bulgu yok.</div>'}</div>
+      <div class="kart"><div class="kart-bas"><h3>Sistem durumu</h3>${saglik ? rozet(saglik.durum === 'ok' ? 'Tüm bileşenler çalışıyor' : 'Dikkat', saglik.durum === 'ok' ? 'tamam' : 'hata') : ''}</div><div class="saglik-liste">${saglikHTML}</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="kart"><div class="kart-bas"><h3>Son taramalar</h3><button class="btn hayalet kucuk" onclick="git('taramalar')">Tümü →</button></div>
+        <div class="tablo-sar"><table><thead><tr><th>Hedef</th><th>Durum</th><th>Tarih</th></tr></thead><tbody>${taramaSatir}</tbody></table></div></div>
+      <div class="kart"><div class="kart-bas"><h3>Son bulgular</h3><button class="btn hayalet kucuk" onclick="git('bulgular')">Tümü →</button></div>
+        <div class="tablo-sar"><table><thead><tr><th>Önem</th><th>Bulgu</th><th>Tarih</th></tr></thead><tbody>${bulguSatir}</tbody></table></div></div>
+    </div>`;
 }
-const bulgularVarsaCubuk = ic => ic || '<div class="bos">Bulgu yok.</div>';
 
-/* ------------------------------------------------------------------ projeler */
+/* ================================================================== projeler */
 async function projelerCiz() {
   const d = await api('/api/projects');
+  onbellek.projeler = Object.fromEntries(d.projeler.map(p => [p.id, p]));
   const satirlar = d.projeler.length ? d.projeler.map(p => `<tr>
-      <td><strong>${esc(p.name)}</strong><div class="kucuk-yazi soluk">${esc(p.description || '—')}</div></td>
+      <td><div class="hucre-ana">${esc(p.name)}</div><div class="hucre-alt">${esc(p.description || 'Açıklama yok')}</div></td>
       <td class="kucuk-yazi soluk">${tarih(p.created_at)}</td>
-      <td style="text-align:right"><div class="dugme-grubu" style="justify-content:flex-end">
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
         <button class="btn kucuk ikincil" onclick="git('hedefler','${p.id}')">Hedefler</button>
-        <button class="btn kucuk ikincil" onclick="projeDuzenle('${p.id}','${esc(p.name)}','${esc(p.description || '')}')">Düzenle</button>
+        <button class="btn kucuk ikincil" onclick="projeDuzenle('${p.id}')">Düzenle</button>
         <button class="btn kucuk tehlike" onclick="projeSil('${p.id}')">Sil</button>
       </div></td></tr>`).join('')
-    : '<tr><td colspan="3" class="bos">Henüz proje yok. Yeni bir proje oluşturun.</td></tr>';
+    : bosSatir(3, 'Henüz proje yok. İlk projenizi oluşturun.');
   $('#icerik').innerHTML = `<div class="kart">
-    <div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">Projeler</h3>
-      <button class="btn" onclick="projeYeni()">+ Yeni proje</button>
-    </div>
+    <div class="kart-bas"><h3>Projeler (${d.projeler.length})</h3><button class="btn" onclick="projeYeni()">${IKONLAR.arti} Yeni proje</button></div>
     <div class="tablo-sar"><table><thead><tr><th>Proje</th><th>Oluşturulma</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 function projeYeni() {
-  modal('Yeni proje', `<label>Ad</label><input name="name" required maxlength="200" placeholder="Örn. Şirket içi ağ"><label>Açıklama</label><textarea name="description" placeholder="Kısa açıklama"></textarea>`, async f => {
+  modal('Yeni proje', `<label>Ad</label><input name="name" required maxlength="200" placeholder="Örn. Şirket içi ağ">
+    <label>Açıklama</label><textarea name="description" placeholder="Kısa açıklama (isteğe bağlı)"></textarea>`, async f => {
     await api('/api/projects', {method: 'POST', body: {name: f.get('name'), description: f.get('description')}});
-    bildir('Proje oluşturuldu'); projelerCiz();
+    bildir('Proje oluşturuldu'); git('projeler');
   });
 }
-function projeDuzenle(id, ad, aciklama) {
-  modal('Projeyi düzenle', `<label>Ad</label><input name="name" required value="${esc(ad)}"><label>Açıklama</label><textarea name="description">${esc(aciklama)}</textarea>`, async f => {
+function projeDuzenle(id) {
+  const p = (onbellek.projeler || {})[id];
+  if (!p) return;
+  modal('Projeyi düzenle', `<label>Ad</label><input name="name" required value="${esc(p.name)}">
+    <label>Açıklama</label><textarea name="description">${esc(p.description || '')}</textarea>`, async f => {
     await api('/api/projects/' + id, {method: 'PATCH', body: {name: f.get('name'), description: f.get('description')}});
-    bildir('Proje güncellendi'); projelerCiz();
+    bildir('Proje güncellendi'); git('projeler');
   });
 }
 async function projeSil(id) {
   if (!confirm('Proje ve bağlı hedefler, taramalar ve bulgular silinecek. Emin misiniz?')) return;
-  await api('/api/projects/' + id, {method: 'DELETE'}); bildir('Proje silindi'); projelerCiz();
+  try { await api('/api/projects/' + id, {method: 'DELETE'}); bildir('Proje silindi'); git('projeler'); }
+  catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ hedefler */
+/* ================================================================== hedefler */
 let hedefFiltre = '';
 async function hedeflerCiz(projeSec = null) {
   if (projeSec) hedefFiltre = projeSec;
-  const [p, h] = await Promise.all([api('/api/projects'), api('/api/targets' + (hedefFiltre ? '?project_id=' + hedefFiltre : ''))]);
+  const [p, h] = await Promise.all([api('/api/projects'), api('/api/targets' + (hedefFiltre ? '?project_id=' + encodeURIComponent(hedefFiltre) : ''))]);
   const projeHarita = Object.fromEntries(p.projeler.map(x => [x.id, x.name]));
+  onbellek.hedefler = Object.fromEntries(h.hedefler.map(t => [t.id, t]));
   const secenekler = `<option value="">Tüm projeler</option>` + p.projeler.map(x => `<option value="${x.id}" ${hedefFiltre === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   const satirlar = h.hedefler.length ? h.hedefler.map(t => `<tr>
-      <td><div class="tek-satir" style="max-width:340px"><strong>${esc(t.value)}</strong></div><div class="kucuk-yazi soluk">${esc(projeHarita[t.project_id] || '—')} • ${esc(t.type)}</div></td>
+      <td><div class="hucre-ana tek-satir" title="${esc(t.value)}">${esc(t.value)}</div><div class="hucre-alt">${esc(projeHarita[t.project_id] || '—')} • ${esc(t.type)}${t.notes ? ' • ' + esc(t.notes) : ''}</div></td>
       <td>${t.scope_status === 'in_scope' ? rozet('Kapsamda', 'tamam') : rozet('Kapsam dışı', 'out_of_scope')}</td>
-      <td>${esc(String(t.priority))}</td>
+      <td class="kucuk-yazi">${esc(String(t.priority))}</td>
       <td class="kucuk-yazi soluk">${tarih(t.created_at)}</td>
-      <td style="text-align:right"><div class="dugme-grubu" style="justify-content:flex-end">
-        <button class="btn kucuk" onclick="taramaBaslatModal('${t.id}','${esc(t.value)}')">Tara</button>
-        <button class="btn kucuk ikincil" onclick="hedefSil('${t.id}')">Sil</button>
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
+        <button class="btn kucuk" onclick="taramaBaslatModal('${t.id}')">Tara</button>
+        <button class="btn kucuk tehlike" onclick="hedefSil('${t.id}')">Sil</button>
       </div></td></tr>`).join('')
-    : '<tr><td colspan="5" class="bos">Bu filtrede hedef yok.</td></tr>';
+    : bosSatir(5, p.projeler.length ? 'Bu filtrede hedef yok.' : 'Önce bir proje oluşturun.');
   $('#icerik').innerHTML = `
-    <div class="kart">
-      <div class="dugme-grubu" style="justify-content:space-between;align-items:flex-end">
-        <div><h3 style="margin:0 0 6px">Hedefler</h3>
-          <select style="width:auto;min-width:200px" onchange="hedeflerCiz(this.value)">${secenekler}</select></div>
-        <div class="dugme-grubu">
-          <button class="btn ikincil" onclick="hedefTopluModal()">Toplu ekle</button>
-          <button class="btn" onclick="hedefYeniModal()">+ Yeni hedef</button>
-        </div>
+    <div class="arac-cubugu">
+      <div class="sol"><select onchange="hedeflerCiz(this.value)">${secenekler}</select><span class="kucuk-yazi soluk">${h.hedefler.length} hedef</span></div>
+      <div class="sag">
+        <button class="btn ikincil" onclick="hedefTopluModal()">Toplu ekle</button>
+        <button class="btn" onclick="hedefYeniModal()">${IKONLAR.arti} Yeni hedef</button>
       </div>
-      <div class="tablo-sar" style="margin-top:12px"><table>
-        <thead><tr><th>Hedef</th><th>Kapsam</th><th>Öncelik</th><th>Eklenme</th><th></th></tr></thead>
-        <tbody>${satirlar}</tbody></table></div>
-      ${p.projeler.length === 0 ? '<p class="kucuk-yazi soluk" style="margin:12px 0 0">Önce bir proje oluşturun.</p>' : ''}
-    </div>`;
+    </div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Hedef</th><th>Kapsam</th><th>Öncelik</th><th>Eklenme</th><th></th></tr></thead>
+      <tbody>${satirlar}</tbody></table></div></div>`;
 }
 function hedefYeniModal() {
   api('/api/projects').then(p => {
+    if (!p.projeler.length) { bildir('Önce bir proje oluşturun', 'hata'); return; }
     const secenek = p.projeler.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
     modal('Yeni hedef', `
       <label>Proje</label><select name="project_id" required>${secenek}</select>
       <label>Tür</label><select name="type"><option value="url">URL</option><option value="domain">Alan adı</option><option value="ip">IP adresi</option></select>
       <label>Değer</label><input name="value" required placeholder="https://ornek.com veya ornek.com">
       <label>Not</label><input name="notes" placeholder="isteğe bağlı">`, async f => {
-      if (!f.get('project_id')) throw new Error('Önce proje oluşturun');
       await api('/api/targets', {method: 'POST', body: {project_id: f.get('project_id'), type: f.get('type'), value: f.get('value'), notes: f.get('notes')}});
       bildir('Hedef eklendi'); hedeflerCiz();
     });
-  });
+  }).catch(h => bildir(h.message, 'hata'));
 }
 function hedefTopluModal() {
   api('/api/projects').then(p => {
+    if (!p.projeler.length) { bildir('Önce bir proje oluşturun', 'hata'); return; }
     const secenek = p.projeler.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
     modal('Toplu hedef ekle', `
       <label>Proje</label><select name="project_id" required>${secenek}</select>
@@ -467,69 +715,82 @@ function hedefTopluModal() {
       const y = await api('/api/targets/bulk', {method: 'POST', body: {project_id: f.get('project_id'), targets: degerler.map(v => ({type: f.get('type'), value: v}))}});
       bildir(`${y.eklenen.length} hedef eklendi` + (y.hatali.length ? `, ${y.hatali.length} reddedildi` : ''));
       hedeflerCiz();
-    });
-  });
+    }, true);
+  }).catch(h => bildir(h.message, 'hata'));
 }
 async function hedefSil(id) {
   if (!confirm('Hedef silinsin mi? Bağlı taramalar da silinir.')) return;
-  await api('/api/targets/' + id, {method: 'DELETE'}); bildir('Hedef silindi'); hedeflerCiz();
+  try { await api('/api/targets/' + id, {method: 'DELETE'}); bildir('Hedef silindi'); hedeflerCiz(); }
+  catch (h) { bildir(h.message, 'hata'); }
 }
-async function taramaBaslatModal(hedefId, hedefDeger) {
+async function taramaBaslatModal(hedefId) {
+  const hedef = (onbellek.hedefler || {})[hedefId];
   const prof = await api('/api/profiles');
-  const secenek = prof.profiller.map(x => `<option value="${x.id}" data-mode="${esc(x.mode)}">${esc(x.name)} (${x.mode === 'passive' ? 'pasif' : 'standart'})</option>`).join('');
-  modal('Tarama başlat — ' + hedefDeger, `
+  const secenek = prof.profiller.map(x => `<option value="${x.id}">${esc(x.name)} (${x.mode === 'passive' ? 'pasif' : 'standart'})</option>`).join('');
+  modal('Tarama başlat — ' + (hedef ? hedef.value : ''), `
     <label>Tarama profili</label>
     <select name="profile_id"><option value="">Varsayılan (standart)</option>${secenek}</select>
     <label>Mod</label>
     <select name="mode"><option value="standard">Standart (tüm modüller)</option><option value="passive">Pasif (yalnızca keşif)</option></select>
-    <p class="kucuk-yazi soluk">Standart mod hedefe HTTP/TCP istekleri gönderir. Yalnızca yetkili olduğunuz hedefleri tarayın.</p>`, async f => {
+    <p class="kucuk-yazi soluk" style="margin:10px 0 0">Standart mod hedefe HTTP/TCP istekleri gönderir. Yalnızca yetkili olduğunuz hedefleri tarayın.</p>`, async f => {
     const govde = {target_id: hedefId, mode: f.get('profile_id') ? 'standard' : f.get('mode')};
     if (f.get('profile_id')) govde.profile_id = f.get('profile_id');
     const y = await api('/api/scans', {method: 'POST', body: govde});
     bildir('Tarama başlatıldı');
     git('tarama', y.id);
-  });
+  }, false, 'Taramayı başlat');
 }
 
-/* ------------------------------------------------------------------ taramalar */
+/* ================================================================== taramalar */
 async function taramalarCiz() {
   const d = await api('/api/scans');
   const satirlar = d.taramalar.length ? d.taramalar.map(t => `<tr>
-      <td><div class="tek-satir" style="max-width:320px"><strong>${esc(t.hedef)}</strong></div><div class="kucuk-yazi soluk">${esc(t.id.slice(0, 8))}… • ${esc(t.mode)}</div></td>
-      <td>${durumRozet(t.status)} ${(t.bulgu_sayisi !== undefined) ? `<span class="kucuk-yazi soluk">${t.bulgu_sayisi} bulgu</span>` : ''}</td>
+      <td><div class="hucre-ana tek-satir" title="${esc(t.hedef)}">${esc(t.hedef)}</div><div class="hucre-alt">${esc(t.id.slice(0, 8))}… • ${esc(t.mode)}${t.bulgu_sayisi !== undefined ? ' • ' + t.bulgu_sayisi + ' bulgu' : ''}</div></td>
+      <td>${durumRozet(t.status)}</td>
       <td class="kucuk-yazi soluk">${tarih(t.created_at)}</td>
-      <td style="text-align:right"><div class="dugme-grubu" style="justify-content:flex-end">
-        <button class="btn kucuk" onclick="git('tarama','${t.id}')">Detay</button>
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
+        <button class="btn kucuk ikincil" onclick="git('tarama','${t.id}')">Detay</button>
         ${(t.status === 'running' || t.status === 'pending') ? `<button class="btn kucuk tehlike" onclick="taramaIptal('${t.id}')">İptal</button>` : ''}
       </div></td></tr>`).join('')
-    : '<tr><td colspan="4" class="bos">Henüz tarama yok.</td></tr>';
-  $('#icerik').innerHTML = `<div class="kart">
-    <div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Taramalar</h3>
-    <button class="btn" onclick="git('hedefler')">+ Hedef seç ve tara</button></div>
-    <div class="tablo-sar"><table><thead><tr><th>Hedef</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+    : bosSatir(4, 'Henüz tarama yok.');
+  $('#icerik').innerHTML = `
+    <div class="arac-cubugu">
+      <div class="sol"><span class="kucuk-yazi soluk">${d.taramalar.length} tarama</span></div>
+      <div class="sag"><button class="btn" onclick="git('hedefler')">${IKONLAR.arti} Hedef seç ve tara</button></div>
+    </div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Hedef</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 async function taramaIptal(id) {
-  try { const y = await api('/api/scans/' + id + '/cancel', {method: 'POST'}); bildir(y.durum === 'iptal_istendi' ? 'İptal istendi' : 'Tarama çalışmıyor'); taramalarCiz(); }
+  try { const y = await api('/api/scans/' + id + '/cancel', {method: 'POST'}); bildir(y.durum === 'iptal_istendi' ? 'İptal istendi' : 'Tarama çalışmıyor'); }
   catch (h) { bildir(h.message, 'hata'); }
+  if (aktifGorunum === 'tarama') taramaDetayCiz(id); else if (aktifGorunum === 'taramalar') taramalarCiz();
 }
 async function taramaDetayCiz(id) {
+  activeTaramaId = id;
   const t = await api('/api/scans/' + id);
   const zamanHTML = t.zaman_cizelgesi.length ? t.zaman_cizelgesi.map(z => `<li>
-      <span class="nokta ${esc(z.status)}"></span><strong style="min-width:120px">${esc(z.modul)}</strong>
+      <span class="nokta ${esc(z.status)}"></span><span class="zaman-ad">${esc(z.modul)}</span>
       ${modulRozet(z.status)}<span class="kucuk-yazi soluk">${z.finding_count} bulgu</span>
       ${z.error ? `<span class="kucuk-yazi" style="color:var(--hata)">${esc(z.error)}</span>` : ''}</li>`).join('')
-    : '<li class="soluk">Henüz modül çalışmadı.</li>';
+    : '<li class="soluk kucuk-yazi">Henüz modül çalışmadı.</li>';
   const bulgularHTML = t.bulgular.length ? t.bulgular.map(b => `<tr class="tiklanir" onclick="git('bulgu','${b.id}')">
-      <td>${onemRozet(b.severity)}</td><td><strong>${esc(b.title)}</strong><div class="kucuk-yazi soluk">${esc(b.module)}</div></td>
+      <td>${onemRozet(b.severity)}</td><td><div class="hucre-ana">${esc(b.title)}</div><div class="hucre-alt">${esc(b.module)}</div></td>
       <td>${rozet(BULGU_DURUM[b.status] || b.status, b.status)}</td></tr>`).join('')
-    : '<tr><td colspan="3" class="bos">Bu taramada bulgu yok.</td></tr>';
+    : bosSatir(3, 'Bu taramada bulgu yok.');
   const calisiyor = t.status === 'running' || t.status === 'pending';
   $('#icerik').innerHTML = `
+    <button class="geri" onclick="git('taramalar')">${IKONLAR.gri} Taramalara dön</button>
     <div class="kart">
-      <div class="dugme-grubu" style="justify-content:space-between;align-items:flex-start">
-        <div><h3 style="margin:0 0 4px;word-break:break-all">${esc(t.hedef)}</h3>
-          <div class="kucuk-yazi soluk">Tarama: ${esc(t.id)} • Mod: ${esc(t.mode)} • Başlangıç: ${tarih(t.started_at)} • Bitiş: ${tarih(t.completed_at)}</div>
-          <div style="margin-top:8px">${durumRozet(t.status)} ${t.error ? `<span class="kucuk-yazi" style="color:var(--hata)">${esc(t.error)}</span>` : ''}</div></div>
+      <div class="ust-bilgi">
+        <div style="min-width:240px;flex:1">
+          <div class="dugme-grubu">${durumRozet(t.status)} ${t.error ? `<span class="kucuk-yazi" style="color:var(--hata)">${esc(t.error)}</span>` : ''}</div>
+          <h2>${esc(t.hedef)}</h2>
+          <div class="meta-liste">
+            <span>Mod: <b>${esc(t.mode)}</b></span><span>Başlangıç: <b>${tarih(t.started_at)}</b></span>
+            <span>Bitiş: <b>${tarih(t.completed_at)}</b></span><span>Bulgu: <b>${t.bulgular.length}</b></span>
+          </div>
+        </div>
         <div class="dugme-grubu">
           ${calisiyor ? `<button class="btn tehlike" onclick="taramaIptal('${t.id}')">Taramayı iptal et</button>` : ''}
           <button class="btn ikincil" onclick="raporUretModal('${t.id}')">Rapor üret</button>
@@ -538,9 +799,8 @@ async function taramaDetayCiz(id) {
     </div>
     <div class="grid g2">
       <div class="kart"><h3>Modül zaman çizelgesi</h3><ul class="zaman-cizgi" id="zaman-cizgi">${zamanHTML}</ul></div>
-      <div class="kart"><h3>Bulgular (${t.bulgular.length})</h3><div class="tablo-sar"><table>
-        <thead><tr><th>Önem</th><th>Bulgu</th><th>Durum</th></tr></thead><tbody>${bulgularHTML}</tbody></table></div>
-        ${t.bulgular.length ? `<p class="kucuk-yazi soluk" style="margin:10px 0 0"><a href="#" onclick="git('bulgular','${t.id}');return false">Tüm bulgu işlemleri →</a></p>` : ''}</div>
+      <div class="kart"><div class="kart-bas"><h3>Bulgular (${t.bulgular.length})</h3>${t.bulgular.length ? `<button class="btn hayalet kucuk" onclick="bulguFiltre.scan_id='${t.id}';git('bulgular')">Tümünü filtrele →</button>` : ''}</div>
+        <div class="tablo-sar"><table><thead><tr><th>Önem</th><th>Bulgu</th><th>Durum</th></tr></thead><tbody>${bulgularHTML}</tbody></table></div></div>
     </div>`;
   if (calisiyor) {
     const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -548,16 +808,17 @@ async function taramaDetayCiz(id) {
     taramaWS.onmessage = ev => {
       try {
         const m = JSON.parse(ev.data);
-        if (aktifGorunum !== 'tarama') return;
+        if (aktifGorunum !== 'tarama' || aktifVeri !== id) return;
         if (m.tip === 'tarama_durumu' && (m.durum === 'completed' || m.durum === 'error' || m.durum === 'cancelled')) { bildir('Tarama bitti: ' + (DURUM_AD[m.durum] || m.durum)); taramaDetayCiz(id); }
         else if (m.tip === 'modul_bitti' || m.tip === 'tarama_durumu' || m.tip === 'modul_basladi') taramaDetayCiz(id);
       } catch (e) {}
     };
   }
 }
+let activeTaramaId = null;
 
-/* ------------------------------------------------------------------ bulgular */
-let bulguFiltre = {severity: '', status: '', q: '', scan_id: ''};
+/* ================================================================== bulgular */
+const bulguFiltre = {severity: '', status: '', q: '', scan_id: ''};
 async function bulgularCiz(scanFiltre = null) {
   if (typeof scanFiltre === 'string') bulguFiltre.scan_id = scanFiltre;
   const p = new URLSearchParams();
@@ -567,23 +828,30 @@ async function bulgularCiz(scanFiltre = null) {
   const durumSec = ['', ...Object.keys(BULGU_DURUM)].map(o => `<option value="${o}" ${bulguFiltre.status === o ? 'selected' : ''}>${o ? BULGU_DURUM[o] : 'Tüm durumlar'}</option>`).join('');
   const satirlar = d.bulgular.length ? d.bulgular.map(b => `<tr class="tiklanir" onclick="git('bulgu','${b.id}')">
       <td>${onemRozet(b.severity)}</td>
-      <td><strong>${esc(b.title)}</strong><div class="kucuk-yazi soluk tek-satir">${esc(b.hedef)} • ${esc(b.module)}</div></td>
+      <td><div class="hucre-ana">${esc(b.title)}</div><div class="hucre-alt tek-satir">${esc(b.hedef)} • ${esc(b.module)}</div></td>
       <td>${rozet(BULGU_DURUM[b.status] || b.status, b.status)}</td>
-      <td class="kucuk-yazi soluk">${b.sla_ihlali ? '<span style="color:var(--hata)">SLA ihlali</span>' : tarih(b.created_at)}</td></tr>`).join('')
-    : '<tr><td colspan="4" class="bos">Bulgu bulunamadı.</td></tr>';
-  $('#icerik').innerHTML = `<div class="kart">
-    <div class="satir" style="margin-bottom:12px">
-      <input id="bulgu-q" placeholder="Başlık, hedef veya açıklamada ara…" value="${esc(bulguFiltre.q)}">
-      <select id="bulgu-onem">${onemSec}</select>
-      <select id="bulgu-durum">${durumSec}</select>
-      <button class="btn" onclick="bulguFiltreUygula()">Filtrele</button>
+      <td class="kucuk-yazi soluk">${b.sla_ihlali ? '<span style="color:var(--hata);font-weight:700">SLA ihlali</span>' : tarih(b.created_at)}</td></tr>`).join('')
+    : bosSatir(4, 'Bulgu bulunamadı.');
+  $('#icerik').innerHTML = `
+    <div class="kart" style="padding:14px 16px">
+      <div class="arac-cubugu" style="margin:0">
+        <div class="sol">
+          <input id="bulgu-q" placeholder="Başlık, hedef veya açıklamada ara…" value="${esc(bulguFiltre.q)}" style="min-width:240px">
+          <select id="bulgu-onem">${onemSec}</select>
+          <select id="bulgu-durum">${durumSec}</select>
+          <button class="btn kucuk" onclick="bulguFiltreUygula()">Filtrele</button>
+          ${bulguFiltre.scan_id ? `<button class="btn hayalet kucuk" onclick="bulguFiltre.scan_id='';bulguFiltreUygula()">Tarama filtresini temizle</button>` : ''}
+        </div>
+        <div class="sag">
+          <button class="btn kucuk ikincil" onclick="bulguDisaAktar('defectdojo')">DefectDojo JSON</button>
+          <button class="btn kucuk ikincil" onclick="bulguDisaAktar('jira')">Jira CSV</button>
+        </div>
+      </div>
     </div>
-    <div class="dugme-grubu" style="margin-bottom:10px">
-      <button class="btn kucuk ikincil" onclick="bulguDisaAktar('defectdojo')">DefectDojo JSON indir</button>
-      <button class="btn kucuk ikincil" onclick="bulguDisaAktar('jira')">Jira CSV indir</button>
-    </div>
-    <div class="kucuk-yazi soluk" style="margin-bottom:8px">${d.toplam} bulgu${bulguFiltre.scan_id ? ' • tarama filtresi etkin <a href="#" onclick="bulguFiltre.scan_id=\'\';bulguFiltreUygula();return false">temizle</a>' : ''}</div>
-    <div class="tablo-sar"><table><thead><tr><th>Önem</th><th>Bulgu</th><th>Durum</th><th>Tarih / SLA</th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+    <div class="kucuk-yazi soluk" style="margin:0 2px 10px">${d.toplam} bulgu bulundu</div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Önem</th><th>Bulgu</th><th>Durum</th><th>Tarih / SLA</th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+  const q = $('#bulgu-q'); if (q) q.addEventListener('keydown', ev => { if (ev.key === 'Enter') bulguFiltreUygula(); });
 }
 function bulguFiltreUygula() {
   bulguFiltre.q = $('#bulgu-q').value.trim();
@@ -596,10 +864,10 @@ async function bulguDetayCiz(id) {
   const b = await api('/api/findings/' + id);
   const durumSec = Object.entries(BULGU_DURUM).map(([k, v]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${v}</option>`).join('');
   const kanitlar = b.kanitlar.length ? b.kanitlar.map((k, i) => `<div class="on-kutu">
-      <div class="dugme-grubu" style="justify-content:space-between"><strong>#${i + 1} ${esc(k.type)}</strong>
+      <div class="kart-bas" style="margin:0 0 4px"><strong>#${i + 1} ${esc(k.type)}</strong>
       <span class="kucuk-yazi soluk">${tarih(k.created_at)} ${k.legal_hold ? rozet('Yasal tutma', 'ertelendi') : ''}</span></div>
       ${k.manual_note ? `<p style="margin:6px 0">${esc(k.manual_note)}</p>` : ''}
-      ${k.data && (k.data.kanit || k.data.not || k.data.baslik) ? `<pre class="kanit">${esc(k.data.kanit || k.data.not || k.data.baslik)}</pre>` : ''}
+      ${k.data && (k.data.kanit || k.data.not || k.data.baslik) ? `<div class="kanit-kutu">${esc(k.data.kanit || k.data.not || k.data.baslik)}</div>` : ''}
       ${k.file_path ? `<p class="kucuk-yazi">Dosya: <code>${esc(k.file_path)}</code></p>` : ''}
       <div class="kucuk-yazi soluk" style="word-break:break-all">hash: ${esc(k.hash)}<br>önceki: ${esc(k.prev_hash)}</div></div>`).join('')
     : '<p class="bos">Kanıt yok.</p>';
@@ -608,13 +876,16 @@ async function bulguDetayCiz(id) {
       <div class="kucuk-yazi">Tarama: ${r.scan_id ? `<a href="#" onclick="git('tarama','${r.scan_id}');return false">${r.scan_id.slice(0, 8)}…</a>` : '—'}</div></div>`).join('')
     : '<p class="soluk kucuk-yazi">Retest yok.</p>';
   $('#icerik').innerHTML = `
-    <div style="margin-bottom:10px"><button class="btn ikincil kucuk" onclick="git('bulgular')">← Bulgulara dön</button></div>
+    <button class="geri" onclick="git('bulgular')">${IKONLAR.gri} Bulgulara dön</button>
     <div class="kart">
-      <div class="dugme-grubu" style="justify-content:space-between;align-items:flex-start">
-        <div style="flex:1;min-width:240px"><div class="dugme-grubu" style="margin-bottom:6px">${onemRozet(b.severity)} ${rozet(BULGU_DURUM[b.status] || b.status, b.status)} ${b.sla_ihlali ? rozet('SLA ihlali', 'hata') : ''}</div>
-          <h3 style="margin:0 0 4px;font-size:17px">${esc(b.title)}</h3>
-          <div class="kucuk-yazi soluk" style="word-break:break-all">${esc(b.hedef)} • modül: ${esc(b.module)} • ${tarih(b.created_at)}</div></div>
-        <div class="dugme-grubu">
+      <div class="ust-bilgi">
+        <div style="min-width:260px;flex:1">
+          <div class="dugme-grubu">${onemRozet(b.severity)} ${rozet(BULGU_DURUM[b.status] || b.status, b.status)} ${b.sla_ihlali ? rozet('SLA ihlali', 'hata') : ''}</div>
+          <h2>${esc(b.title)}</h2>
+          <div class="meta-liste"><span>Hedef: <b style="word-break:break-all">${esc(b.hedef)}</b></span><span>Modül: <b>${esc(b.module)}</b></span><span>${tarih(b.created_at)}</span></div>
+          ${b.sla_deadline ? `<div class="meta-liste"><span>SLA son tarihi: <b>${tarih(b.sla_deadline)}</b></span></div>` : ''}
+        </div>
+        <div class="dugme-grubu" style="align-items:center">
           <select id="bulgu-durum-sec" style="width:auto">${durumSec}</select>
           <button class="btn" onclick="bulguDurumKaydet('${b.id}')">Durumu kaydet</button>
           <button class="btn ikincil" onclick="retestBaslat('${b.id}')">Retest</button>
@@ -622,33 +893,32 @@ async function bulguDetayCiz(id) {
           <button class="btn ikincil" onclick="aiAnaliz('${b.id}')">AI analiz</button>
         </div>
       </div>
-      ${b.sla_deadline ? `<p class="kucuk-yazi soluk" style="margin:8px 0 0">SLA son tarihi: ${tarih(b.sla_deadline)}</p>` : ''}
     </div>
     <div class="grid g2">
       <div>
-        <div class="kart"><h3>Açıklama</h3><p style="white-space:pre-wrap">${esc(b.description || '—')}</p>
-          ${b.evidence_text ? `<h3 style="margin-top:14px">Kanıt metni</h3><pre class="kanit">${esc(b.evidence_text)}</pre>` : ''}
-          <h3 style="margin-top:14px">Düzeltme önerisi</h3><p style="white-space:pre-wrap">${esc(b.remediation || '—')}</p>
-          <div class="dugme-grubu kucuk-yazi" style="margin-top:10px">
-            ${b.cvss_score !== null ? `<span>CVSS: <strong>${esc(b.cvss_score)}</strong></span>` : ''}
+        <div class="kart"><h3>Açıklama</h3><p style="white-space:pre-wrap;margin:0">${esc(b.description || '—')}</p>
+          ${b.evidence_text ? `<h3 style="margin-top:16px">Kanıt metni</h3><div class="kanit-kutu">${esc(b.evidence_text)}</div>` : ''}
+          <h3 style="margin-top:16px">Düzeltme önerisi</h3><p style="white-space:pre-wrap;margin:0">${esc(b.remediation || '—')}</p>
+          <div class="dugme-grubu kucuk-yazi" style="margin-top:12px">
+            ${b.cvss_score !== null && b.cvss_score !== undefined ? `<span>CVSS: <strong>${esc(b.cvss_score)}</strong></span>` : ''}
             ${b.cwe ? `<span>CWE: <strong>${esc(b.cwe)}</strong></span>` : ''}
             ${b.owasp ? `<span>OWASP: ${esc(b.owasp)}</span>` : ''}
             ${b.mitre ? `<span>MITRE: ${esc(b.mitre)}</span>` : ''}
           </div>
         </div>
-        <div class="kart"><h3>Kanıtlar (hash zinciri) <button class="btn kucuk ikincil" onclick="kanitDogrula('${b.id}')">Zinciri doğrula</button></h3>
+        <div class="kart"><div class="kart-bas"><h3>Kanıtlar (hash zinciri)</h3><button class="btn kucuk ikincil" onclick="kanitDogrula('${b.id}')">Zinciri doğrula</button></div>
           <div id="zincir-sonuc"></div>${kanitlar}
-          <form id="kanit-form" style="margin-top:12px" onsubmit="kanitYukle(event,'${b.id}')">
+          <form id="kanit-form" style="margin-top:14px" onsubmit="kanitYukle(event,'${b.id}')">
             <label>Manuel kanıt notu</label><textarea name="note" placeholder="Gözlem, ekran görüntüsü açıklaması…"></textarea>
             <label>Dosya (isteğe bağlı, en çok 5 MB)</label><input type="file" name="file">
-            <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="legal_hold" style="width:auto"> Yasal tutma (saklama süresi dolunca silinmez)</label>
+            <label class="secim" style="margin-top:10px"><input type="checkbox" name="legal_hold"> Yasal tutma (saklama süresi dolunca silinmez)</label>
             <button class="btn kucuk" type="submit" style="margin-top:10px">Kanıt ekle</button>
           </form>
         </div>
       </div>
       <div>
         <div class="kart"><h3>Yorumlar</h3>${yorumlar}
-          <form style="margin-top:10px" onsubmit="yorumEkle(event,'${b.id}')"><textarea name="content" placeholder="Yorum yaz…" required></textarea>
+          <form style="margin-top:12px" onsubmit="yorumEkle(event,'${b.id}')"><textarea name="content" placeholder="Yorum yaz…" required></textarea>
           <button class="btn kucuk" type="submit" style="margin-top:8px">Yorum ekle</button></form></div>
         <div class="kart"><h3>Retest geçmişi</h3>${retestler}</div>
         <div class="kart"><h3>İlişkili işlemler</h3>
@@ -669,21 +939,21 @@ async function retestBaslat(id) {
 }
 function retestPlanlaModal(id) {
   const varsayilan = new Date(Date.now() + 24 * 3600 * 1000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  modal('Planlı retest', `<p class="kucuk-yazi soluk">Seçilen tarihte bulgunun modülü otomatik yeniden çalıştırılır; sonuç bulgunun durumunu günceller.</p>
+  modal('Planlı retest', `<p class="kucuk-yazi soluk" style="margin:0">Seçilen tarihte bulgunun modülü otomatik yeniden çalıştırılır; sonuç bulgunun durumunu günceller.</p>
     <label>Tarih ve saat</label><input type="datetime-local" name="zaman" required value="${varsayilan}">`, async f => {
     const y = await api('/api/findings/' + id + '/retest', {method: 'POST', body: {scheduled_at: new Date(f.get('zaman')).toISOString()}});
     bildir('Retest planlandı: ' + tarih(y.scheduled_at)); bulguDetayCiz(id);
-  });
+  }, false, 'Planla');
 }
 async function aiAnaliz(id) {
-  const hedef = $('#modal-kok');
-  hedef.innerHTML = `<div class="perde"><div class="kutu" onclick="event.stopPropagation()"><h3>AI analizi</h3><p class="kucuk-yazi soluk">Analiz hazırlanıyor…</p></div></div>`;
+  $('#modal-kok').innerHTML = `<div class="perde"><div class="kutu" onclick="event.stopPropagation()"><div class="kutu-bas"><h3>AI analizi</h3><button type="button" class="kutu-kapat" onclick="modalKapat()">${IKONLAR.kapat}</button></div><div class="yukleniyor">Analiz hazırlanıyor…</div></div></div>`;
   try {
     const y = await api('/api/findings/' + id + '/ai-analiz', {method: 'POST', body: {}});
-    hedef.innerHTML = `<div class="perde" onclick="modalKapat(event)"><div class="kutu genis" onclick="event.stopPropagation()"><h3>AI analizi</h3>
-      <p class="kucuk-yazi soluk">${y.kaynak === 'ai' ? 'Kaynak: AI servisi' + (y.model ? ' (' + esc(y.model) + ')' : '') : 'Kaynak: yerel kural tabanlı analiz'}</p>
-      ${y.uyari ? `<div class="hata-metni">${esc(y.uyari)}</div>` : ''}
-      <pre class="kanit" style="white-space:pre-wrap;max-height:55vh;overflow:auto">${esc(y.analiz)}</pre>
+    $('#modal-kok').innerHTML = `<div class="perde" onclick="modalKapat(event)"><div class="kutu genis" onclick="event.stopPropagation()">
+      <div class="kutu-bas"><h3>AI analizi</h3><button type="button" class="kutu-kapat" onclick="modalKapat()">${IKONLAR.kapat}</button></div>
+      <p class="kucuk-yazi soluk" style="margin:0 0 8px">${y.kaynak === 'ai' ? 'Kaynak: AI servisi' + (y.model ? ' (' + esc(y.model) + ')' : '') : 'Kaynak: yerel kural tabanlı analiz'}</p>
+      ${y.uyari ? `<div class="hata-metni" style="margin-bottom:8px">${esc(y.uyari)}</div>` : ''}
+      <div class="kanit-kutu" style="max-height:55vh">${esc(y.analiz)}</div>
       <div class="modal-alt"><button class="btn" onclick="modalKapat()">Kapat</button></div></div></div>`;
   } catch (h) { modalKapat(); bildir(h.message, 'hata'); }
 }
@@ -696,10 +966,12 @@ async function bulguDisaAktar(bicim) {
     const y = await fetch('/api/export/findings?' + p.toString(), {credentials: 'same-origin'});
     if (!y.ok) throw new Error('Dışa aktarma başarısız (' + y.status + ')');
     const blob = await y.blob();
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'vektor-' + bicim + (bicim === 'jira' ? '.csv' : '.json');
-    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    indirBlob(blob, 'vektor-' + bicim + (bicim === 'jira' ? '.csv' : '.json'));
   } catch (h) { bildir(h.message, 'hata'); }
+}
+function indirBlob(blob, ad) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 async function kanitDogrula(id) {
   try { const y = await api('/api/evidence/verify?finding_id=' + id); $('#zincir-sonuc').innerHTML = `<div class="on-kutu">${y.gecerli ? rozet('Zincir bütün', 'tamam') : rozet('Zincir kırık', 'hata')} <span class="kucuk-yazi">${esc(y.mesaj)} (${y.kanit_sayisi} kanıt)</span></div>`; }
@@ -717,33 +989,35 @@ async function yorumEkle(ev, id) {
   catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ raporlar */
+/* ================================================================== raporlar */
 async function raporlarCiz() {
   const d = await api('/api/reports');
   const satirlar = d.raporlar.length ? d.raporlar.map(r => `<tr>
-      <td><span class="rozet running">${esc(r.format.toUpperCase())}</span> <span class="kucuk-yazi soluk">v${r.version_no}</span></td>
+      <td>${rozet(r.format.toUpperCase(), 'running')} <span class="kucuk-yazi soluk">v${r.version_no}</span></td>
       <td class="kucuk-yazi">${esc(r.scan_id.slice(0, 8))}…</td>
       <td class="kucuk-yazi soluk">${tarih(r.created_at)}</td>
-      <td style="text-align:right"><div class="dugme-grubu" style="justify-content:flex-end">
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
         <button class="btn kucuk" onclick="raporIndir('${r.id}')">İndir</button>
         <button class="btn kucuk ikincil" onclick="raporDogrula('${r.id}')">Doğrula</button>
       </div></td></tr>`).join('')
-    : '<tr><td colspan="4" class="bos">Henüz rapor yok.</td></tr>';
-  $('#icerik').innerHTML = `<div class="kart">
-    <div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Raporlar</h3>
-      <button class="btn" onclick="raporUretModal()">+ Rapor üret</button></div>
-    <div class="tablo-sar"><table><thead><tr><th>Biçim</th><th>Tarama</th><th>Oluşturulma</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+    : bosSatir(4, 'Henüz rapor yok.');
+  $('#icerik').innerHTML = `
+    <div class="arac-cubugu"><div class="sol"><span class="kucuk-yazi soluk">${d.raporlar.length} rapor</span></div>
+      <div class="sag"><button class="btn" onclick="raporUretModal()">${IKONLAR.arti} Rapor üret</button></div></div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Biçim</th><th>Tarama</th><th>Oluşturulma</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 async function raporUretModal(scanId = null) {
   const d = await api('/api/scans');
   if (!d.taramalar.length) { bildir('Önce bir tarama yapın', 'hata'); return; }
   const secenek = d.taramalar.map(t => `<option value="${t.id}" ${t.id === scanId ? 'selected' : ''}>${esc(t.hedef)} — ${tarih(t.created_at)}</option>`).join('');
   modal('Rapor üret', `<label>Tarama</label><select name="scan_id" required>${secenek}</select>
-    <label>Biçim</label><select name="format"><option value="html">HTML</option><option value="json">JSON</option><option value="csv">CSV</option><option value="md">Markdown</option><option value="pdf">PDF</option></select>`, async f => {
+    <label>Biçim</label><select name="format"><option value="pdf">PDF</option><option value="html">HTML</option><option value="json">JSON</option><option value="csv">CSV</option><option value="md">Markdown</option></select>
+    <p class="kucuk-yazi soluk" style="margin:10px 0 0">Rapor hash'i ve RSA imzasıyla birlikte kaydedilir; Raporlar sayfasından doğrulanabilir.</p>`, async f => {
     const r = await api('/api/reports', {method: 'POST', body: {scan_id: f.get('scan_id'), format: f.get('format')}});
     bildir('Rapor oluşturuldu'); raporIndir(r.id);
     if (aktifGorunum === 'raporlar') raporlarCiz(); else if (aktifGorunum === 'tarama') taramaDetayCiz(f.get('scan_id'));
-  });
+  }, false, 'Üret');
 }
 async function raporIndir(id) {
   try { const t = await api('/api/reports/' + id + '/token'); const a = document.createElement('a'); a.href = t.url; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
@@ -754,64 +1028,68 @@ async function raporDogrula(id) {
     const y = await api('/api/reports/' + id + '/verify');
     const ayrinti = (y.hash_gecerli ? 'hash tamam' : 'hash uyuşmuyor') + (y.imza_gecerli === null || y.imza_gecerli === undefined ? '' : (y.imza_gecerli ? ', RSA imza tamam' : ', RSA imza geçersiz'));
     bildir((y.gecerli ? 'Rapor bütün: ' : 'Rapor doğrulanamadı: ') + ayrinti + (y.mesaj ? ' — ' + y.mesaj : ''), y.gecerli ? 'ok' : 'hata');
-  }
-  catch (h) { bildir(h.message, 'hata'); }
+  } catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ profiller */
+/* ================================================================== profiller */
 async function profillerCiz() {
   const [d, m] = await Promise.all([api('/api/profiles'), api('/api/modules')]);
   window._moduller = m.moduller;
+  onbellek.profiller = Object.fromEntries(d.profiller.map(p => [p.id, p]));
   const satirlar = d.profiller.length ? d.profiller.map(p => `<tr>
-      <td><strong>${esc(p.name)}</strong><div class="kucuk-yazi soluk">${esc(p.description || '—')}</div></td>
+      <td><div class="hucre-ana">${esc(p.name)}</div><div class="hucre-alt">${esc(p.description || '—')}</div></td>
       <td>${p.mode === 'passive' ? rozet('Pasif', 'bilgi') : rozet('Standart', 'running')}</td>
       <td class="kucuk-yazi">${p.modules.length ? p.modules.map(esc).join(', ') : 'Tüm modüller'}</td>
-      <td style="text-align:right"><button class="btn kucuk ikincil" onclick="profilDuzenle('${p.id}')">Düzenle</button>
-        <button class="btn kucuk tehlike" onclick="profilSil('${p.id}')">Sil</button></td></tr>`).join('')
-    : '<tr><td colspan="4" class="bos">Henüz profil yok.</td></tr>';
-  $('#icerik').innerHTML = `<div class="kart">
-    <div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Tarama profilleri</h3>
-      <button class="btn" onclick="profilModal()">+ Yeni profil</button></div>
-    <div class="tablo-sar"><table><thead><tr><th>Profil</th><th>Mod</th><th>Modüller</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
+        <button class="btn kucuk ikincil" onclick="profilDuzenle('${p.id}')">Düzenle</button>
+        <button class="btn kucuk tehlike" onclick="profilSil('${p.id}')">Sil</button></div></td></tr>`).join('')
+    : bosSatir(4, 'Henüz profil yok.');
+  $('#icerik').innerHTML = `
+    <div class="arac-cubugu"><div class="sol"><span class="kucuk-yazi soluk">${d.profiller.length} profil</span></div>
+      <div class="sag"><button class="btn" onclick="profilModal()">${IKONLAR.arti} Yeni profil</button></div></div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Profil</th><th>Mod</th><th>Modüller</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 async function profilModal(profil = null) {
   if (!window._moduller) window._moduller = (await api('/api/modules')).moduller;
   const secili = new Set(profil ? profil.modules : []);
-  const kutular = window._moduller.map(m => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--metin);font-weight:400"><input type="checkbox" name="modules" value="${m.ad}" style="width:auto" ${secili.has(m.ad) ? 'checked' : ''}> ${esc(m.baslik || m.ad)} <span class="soluk kucuk-yazi">(${m.pasif ? 'pasif' : 'standart'})</span></label>`).join('');
+  const kutular = window._moduller.map(m => `<label class="secim"><input type="checkbox" name="modules" value="${m.ad}" ${secili.has(m.ad) ? 'checked' : ''}> ${esc(m.baslik || m.ad)} <span class="soluk kucuk-yazi">(${m.pasif ? 'pasif' : 'standart'})</span></label>`).join('');
   modal(profil ? 'Profili düzenle' : 'Yeni tarama profili', `
     <label>Ad</label><input name="name" required value="${esc(profil ? profil.name : '')}">
     <label>Açıklama</label><input name="description" value="${esc(profil ? profil.description : '')}">
-    <label>Mod</label><select name="mode"><option value="standard" ${profil && profil.mode === 'standard' ? 'selected' : ''}>Standart</option><option value="passive" ${profil && profil.mode === 'passive' ? 'selected' : ''}>Pasif</option></select>
-    <label>Modüller (seçmezseniz modun tüm modülleri çalışır)</label><div style="max-height:220px;overflow:auto;border:1px solid var(--cizgi);border-radius:8px;padding:8px">${kutular}</div>`, async f => {
+    <label>Mod</label><select name="mode"><option value="standard" ${!profil || profil.mode === 'standard' ? 'selected' : ''}>Standart</option><option value="passive" ${profil && profil.mode === 'passive' ? 'selected' : ''}>Pasif</option></select>
+    <label>Modüller (seçmezseniz modun tüm modülleri çalışır)</label><div style="max-height:220px;overflow:auto;border:1px solid var(--cizgi);border-radius:9px;padding:10px">${kutular}</div>`, async f => {
     const govde = {name: f.get('name'), description: f.get('description'), mode: f.get('mode'), modules: f.getAll('modules')};
     if (profil) await api('/api/profiles/' + profil.id, {method: 'PATCH', body: govde});
     else await api('/api/profiles', {method: 'POST', body: govde});
     bildir('Profil kaydedildi'); profillerCiz();
   }, true);
 }
-async function profilDuzenle(id) {
-  const d = await api('/api/profiles');
-  const p = d.profiller.find(x => x.id === id);
+function profilDuzenle(id) {
+  const p = (onbellek.profiller || {})[id];
   if (p) profilModal(p);
 }
 async function profilSil(id) {
   if (!confirm('Profil silinsin mi?')) return;
-  await api('/api/profiles/' + id, {method: 'DELETE'}); bildir('Profil silindi'); profillerCiz();
+  try { await api('/api/profiles/' + id, {method: 'DELETE'}); bildir('Profil silindi'); profillerCiz(); }
+  catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ kapsam */
+/* ================================================================== kapsam */
 async function kapsamCiz() {
   const d = await api('/api/scope-lists');
   const izinli = d.kapsam.filter(k => k.list_type === 'allow'), yasak = d.kapsam.filter(k => k.list_type === 'deny');
-  const satir = (k, tip) => `<tr><td>${esc(k.value)}</td><td class="kucuk-yazi soluk">${esc(k.target_type)}${k.note ? ' • ' + esc(k.note) : ''}</td>
-    <td style="text-align:right"><button class="btn kucuk tehlike" onclick="kapsamSil('${k.id}')">Kaldır</button></td></tr>`;
+  const satir = k => `<tr><td><div class="hucre-ana">${esc(k.value)}</div><div class="hucre-alt">${esc(k.target_type)}${k.note ? ' • ' + esc(k.note) : ''}</div></td>
+    <td class="sag-hiza"><button class="btn kucuk tehlike" onclick="kapsamSil('${k.id}')">Kaldır</button></td></tr>`;
+  const liste = (baslik, kayitlar, tur, bosMetin) => `<div class="kart"><div class="kart-bas"><h3>${baslik} (${kayitlar.length})</h3>
+      <button class="btn kucuk ikincil" onclick="kapsamEkleModal('${tur}')">${IKONLAR.arti} Ekle</button></div>
+      <div class="tablo-sar"><table><tbody>${kayitlar.length ? kayitlar.map(satir).join('') : `<tr><td class="bos">${esc(bosMetin)}</td></tr>`}</tbody></table></div></div>`;
   $('#icerik').innerHTML = `
-    <div class="kart"><p class="kucuk-yazi soluk" style="margin-top:0">İzinli liste boşsa, yasaklı listede olmayan tüm hedefler taranabilir. Yasaklı liste her zaman önceliklidir. Pasif taramada izinli liste aranmaz.</p>
-      <div class="grid g2">
-        <div><h3>İzinli (allow)</h3><div class="tablo-sar"><table><tbody>${izinli.map(k => satir(k)).join('') || '<tr><td class="bos">Kayıt yok</td></tr>'}</tbody></table></div></div>
-        <div><h3>Yasaklı (deny)</h3><div class="tablo-sar"><table><tbody>${yasak.map(k => satir(k)).join('') || '<tr><td class="bos">Kayıt yok</td></tr>'}</tbody></table></div></div>
-      </div>
-      <div class="dugme-grubu" style="margin-top:14px"><button class="btn" onclick="kapsamEkleModal('allow')">+ İzinli ekle</button><button class="btn ikincil" onclick="kapsamEkleModal('deny')">+ Yasaklı ekle</button></div></div>`;
+    <div class="kart"><p class="kucuk-yazi soluk" style="margin:0">İzinli liste boşsa, yasaklı listede olmayan tüm hedefler taranabilir. Yasaklı liste her zaman önceliklidir. Pasif taramada izinli liste aranmaz.</p></div>
+    <div class="grid g2">
+      ${liste('İzinli (allow)', izinli, 'allow', 'Kayıt yok')}
+      ${liste('Yasaklı (deny)', yasak, 'deny', 'Kayıt yok')}
+    </div>`;
 }
 function kapsamEkleModal(liste) {
   modal((liste === 'allow' ? 'İzinli' : 'Yasaklı') + ' kapsam ekle', `
@@ -823,27 +1101,30 @@ function kapsamEkleModal(liste) {
   });
 }
 async function kapsamSil(id) {
-  await api('/api/scope-lists/' + id, {method: 'DELETE'}); bildir('Kapsam kaydı kaldırıldı'); kapsamCiz();
+  try { await api('/api/scope-lists/' + id, {method: 'DELETE'}); bildir('Kapsam kaydı kaldırıldı'); kapsamCiz(); }
+  catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ zamanlanmış */
+/* ================================================================== zamanlanmış */
 async function zamanlanmisCiz() {
   const [d, h] = await Promise.all([api('/api/scheduled-scans'), api('/api/targets')]);
   const hedefHarita = Object.fromEntries(h.hedefler.map(t => [t.id, t.value]));
+  onbellek.zamanlanmis = Object.fromEntries(d.zamanlanmis.map(z => [z.id, z]));
   const satirlar = d.zamanlanmis.length ? d.zamanlanmis.map(z => `<tr>
-      <td><strong>${esc(z.name || '—')}</strong><div class="kucuk-yazi soluk">${esc(hedefHarita[z.target_id] || z.target_id)}</div></td>
+      <td><div class="hucre-ana">${esc(z.name || '—')}</div><div class="hucre-alt">${esc(hedefHarita[z.target_id] || z.target_id)}</div></td>
       <td>${z.mode === 'passive' ? rozet('Pasif', 'bilgi') : rozet('Standart', 'running')}</td>
-      <td>${esc(String(z.interval_minutes))} dk</td>
+      <td class="kucuk-yazi">${esc(String(z.interval_minutes))} dk</td>
       <td class="kucuk-yazi soluk">${tarih(z.next_run_at)}<br>son: ${tarih(z.last_run_at)}</td>
       <td>${z.enabled ? rozet('Açık', 'tamam') : rozet('Kapalı', 'bilgi')}</td>
-      <td style="text-align:right"><div class="dugme-grubu" style="justify-content:flex-end">
-        <button class="btn kucuk ikincil" onclick="zamanlanmisAcKapa('${z.id}',${z.enabled ? 'false' : 'true'})">${z.enabled ? 'Durdur' : 'Başlat'}</button>
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
+        <button class="btn kucuk ikincil" onclick="zamanlanmisAcKapa('${z.id}')">${z.enabled ? 'Durdur' : 'Başlat'}</button>
         <button class="btn kucuk tehlike" onclick="zamanlanmisSil('${z.id}')">Sil</button></div></td></tr>`).join('')
-    : '<tr><td colspan="6" class="bos">Zamanlanmış tarama yok.</td></tr>';
-  $('#icerik').innerHTML = `<div class="kart">
-    <div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Zamanlanmış taramalar</h3>
-      <button class="btn" onclick="zamanlanmisModal()">+ Yeni zamanlanmış tarama</button></div>
-    <div class="tablo-sar"><table><thead><tr><th>Ad / Hedef</th><th>Mod</th><th>Aralık</th><th>Sonraki / Son</th><th>Durum</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+    : bosSatir(6, 'Zamanlanmış tarama yok.');
+  $('#icerik').innerHTML = `
+    <div class="arac-cubugu"><div class="sol"><span class="kucuk-yazi soluk">${d.zamanlanmis.length} zamanlanmış tarama</span></div>
+      <div class="sag"><button class="btn" onclick="zamanlanmisModal()">${IKONLAR.arti} Yeni zamanlanmış tarama</button></div></div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Ad / Hedef</th><th>Mod</th><th>Aralık</th><th>Sonraki / Son</th><th>Durum</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 async function zamanlanmisModal() {
   const h = await api('/api/targets');
@@ -856,45 +1137,48 @@ async function zamanlanmisModal() {
     <label>Aralık (dakika)</label><input name="interval_minutes" type="number" min="5" value="1440" required>`, async f => {
     await api('/api/scheduled-scans', {method: 'POST', body: {name: f.get('name'), target_id: f.get('target_id'), mode: f.get('mode'), interval_minutes: parseInt(f.get('interval_minutes'), 10), enabled: true}});
     bildir('Zamanlanmış tarama oluşturuldu'); zamanlanmisCiz();
-  });
+  }, false, 'Oluştur');
 }
 async function zamanlanmisSil(id) {
   if (!confirm('Silinsin mi?')) return;
-  await api('/api/scheduled-scans/' + id, {method: 'DELETE'}); bildir('Silindi'); zamanlanmisCiz();
+  try { await api('/api/scheduled-scans/' + id, {method: 'DELETE'}); bildir('Silindi'); zamanlanmisCiz(); }
+  catch (h) { bildir(h.message, 'hata'); }
 }
-async function zamanlanmisAcKapa(id, enabled) {
-  const d = await api('/api/scheduled-scans');
-  const z = d.zamanlanmis.find(x => x.id === id);
+async function zamanlanmisAcKapa(id) {
+  const z = (onbellek.zamanlanmis || {})[id];
   if (!z) return;
-  await api('/api/scheduled-scans/' + id, {method: 'PATCH', body: {name: z.name, target_id: z.target_id, mode: z.mode, interval_minutes: z.interval_minutes, enabled}});
-  bildir('Güncellendi'); zamanlanmisCiz();
+  try {
+    await api('/api/scheduled-scans/' + id, {method: 'PATCH', body: {name: z.name, target_id: z.target_id, mode: z.mode, interval_minutes: z.interval_minutes, enabled: !z.enabled}});
+    bildir('Güncellendi'); zamanlanmisCiz();
+  } catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ kullanıcılar */
+/* ================================================================== kullanıcılar */
 async function kullanicilarCiz() {
   const d = await api('/api/users');
   const satirlar = d.kullanicilar.map(u => `<tr>
-      <td><strong>${esc(u.full_name || u.email)}</strong><div class="kucuk-yazi soluk">${esc(u.email)}</div></td>
-      <td><select style="width:auto" onchange="kullaniciRol('${u.id}',this.value)">${Object.entries(ROL_AD).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+      <td><div class="hucre-ana">${esc(u.full_name || u.email)}</div><div class="hucre-alt">${esc(u.email)}</div></td>
+      <td><select style="width:auto;min-width:150px;padding:6px 30px 6px 10px" onchange="kullaniciRol('${u.id}',this.value)">${Object.entries(ROL_AD).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
       <td>${u.totp_enabled ? rozet('2FA açık', 'tamam') : rozet('2FA kapalı', 'bilgi')}</td>
       <td>${u.is_active ? rozet('Aktif', 'tamam') : rozet('Askıda', 'hata')}</td>
-      <td style="text-align:right"><div class="dugme-grubu" style="justify-content:flex-end">
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
         <button class="btn kucuk ikincil" onclick="kullaniciDurum('${u.id}',${u.is_active ? 'false' : 'true'})">${u.is_active ? 'Askıya al' : 'Aktifleştir'}</button>
         <button class="btn kucuk tehlike" onclick="kullaniciSil('${u.id}')">Sil</button></div></td></tr>`).join('');
-  $('#icerik').innerHTML = `<div class="kart">
-    <div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Kullanıcılar</h3>
-      <button class="btn" onclick="kullaniciModal()">+ Yeni kullanıcı</button></div>
-    <div class="tablo-sar"><table><thead><tr><th>Kullanıcı</th><th>Rol</th><th>2FA</th><th>Durum</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+  $('#icerik').innerHTML = `
+    <div class="arac-cubugu"><div class="sol"><span class="kucuk-yazi soluk">${d.kullanicilar.length} kullanıcı</span></div>
+      <div class="sag"><button class="btn" onclick="kullaniciModal()">${IKONLAR.arti} Yeni kullanıcı</button></div></div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Kullanıcı</th><th>Rol</th><th>2FA</th><th>Durum</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 function kullaniciModal() {
   modal('Yeni kullanıcı', `<label>E-posta</label><input name="email" type="email" required>
     <label>Ad soyad</label><input name="full_name">
-    <label>Rol</label><select name="role"><option value="viewer">İzleyici</option><option value="test_expert" selected>Test uzmanı</option><option value="tenant_admin">Kiracı yöneticisi</option></select>
+    <label>Rol</label><select name="role"><option value="viewer">İzleyici</option><option value="test_expert" selected>Test uzmanı</option><option value="tenant_admin">Kiracı yöneticisi</option>${ben.role === 'admin' ? '<option value="admin">Yönetici</option>' : ''}</select>
     <label>Şifre</label><input name="password" type="password" required minlength="8" placeholder="En az 8 karakter, harf ve rakam">
-    <p class="kucuk-yazi soluk">İlk girişten sonra kullanıcı 2FA'yı kendi hesabından açabilir.</p>`, async f => {
+    <p class="kucuk-yazi soluk" style="margin:10px 0 0">Kullanıcı 2FA'yı kendi hesabından açabilir.</p>`, async f => {
     await api('/api/users', {method: 'POST', body: {email: f.get('email'), full_name: f.get('full_name'), role: f.get('role'), password: f.get('password')}});
     bildir('Kullanıcı oluşturuldu'); kullanicilarCiz();
-  });
+  }, false, 'Oluştur');
 }
 async function kullaniciRol(id, rol) {
   try { await api('/api/users/' + id, {method: 'PATCH', body: {role: rol}}); bildir('Rol güncellendi'); }
@@ -910,8 +1194,8 @@ async function kullaniciSil(id) {
   catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ denetim */
-let denetimFiltre = {action: '', date_from: '', date_to: ''};
+/* ================================================================== denetim */
+const denetimFiltre = {action: '', date_from: '', date_to: ''};
 async function denetimCiz() {
   const p = new URLSearchParams({limit: '200'});
   Object.entries(denetimFiltre).forEach(([k, v]) => { if (v) p.set(k, v); });
@@ -922,17 +1206,24 @@ async function denetimCiz() {
       <td><strong>${esc(a.action)}</strong></td>
       <td class="kucuk-yazi">${esc(a.entity_type)}${a.entity_id ? ' / ' + esc(a.entity_id.slice(0, 8)) : ''}</td>
       <td class="kucuk-yazi soluk">${esc(a.ip_address || '')}</td></tr>`).join('')
-    : '<tr><td colspan="5" class="bos">Kayıt yok.</td></tr>';
-  $('#icerik').innerHTML = `<div class="kart">
-    <div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Denetim kaydı (${d.toplam})</h3>
-      <div class="dugme-grubu"><button class="btn ikincil kucuk" onclick="denetimIndir('csv')">CSV indir</button><button class="btn ikincil kucuk" onclick="denetimIndir('json')">JSON indir</button></div></div>
-    <div class="satir" style="margin-bottom:12px">
-      <input id="d-action" placeholder="Eylem (örn. giris)" value="${esc(denetimFiltre.action)}">
-      <input id="d-bas" type="date" value="${esc(denetimFiltre.date_from)}" title="Başlangıç">
-      <input id="d-bit" type="date" value="${esc(denetimFiltre.date_to)}" title="Bitiş">
-      <button class="btn" onclick="denetimFiltreUygula()">Filtrele</button></div>
-    <div class="tablo-sar"><table><thead><tr><th>Tarih</th><th>Kullanıcı</th><th>Eylem</th><th>Varlık</th><th>IP</th></tr></thead><tbody>${satirlar}</tbody></table></div>
-    <p class="kucuk-yazi soluk" style="margin:10px 0 0">Denetim kayıtları salt-okunur; veritabanı tetikleyicisi güncelleme ve silmeyi engeller.</p></div>`;
+    : bosSatir(5, 'Kayıt yok.');
+  $('#icerik').innerHTML = `
+    <div class="arac-cubugu">
+      <div class="sol">
+        <input id="d-action" placeholder="Eylem (örn. giris)" value="${esc(denetimFiltre.action)}" style="min-width:200px">
+        <input id="d-bas" type="date" value="${esc(denetimFiltre.date_from)}" title="Başlangıç">
+        <input id="d-bit" type="date" value="${esc(denetimFiltre.date_to.split('T')[0])}" title="Bitiş">
+        <button class="btn kucuk" onclick="denetimFiltreUygula()">Filtrele</button>
+      </div>
+      <div class="sag">
+        <button class="btn kucuk ikincil" onclick="denetimIndir('csv')">CSV indir</button>
+        <button class="btn kucuk ikincil" onclick="denetimIndir('json')">JSON indir</button>
+      </div>
+    </div>
+    <div class="kucuk-yazi soluk" style="margin:0 2px 10px">${d.toplam} kayıt • Denetim kayıtları salt-okunurdur; veritabanı tetikleyicisi güncelleme ve silmeyi engeller.</div>
+    <div class="kart" style="padding:0;overflow:hidden"><div class="tablo-sar" style="border:0;border-radius:0"><table>
+      <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>Eylem</th><th>Varlık</th><th>IP</th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
+  const act = $('#d-action'); if (act) act.addEventListener('keydown', ev => { if (ev.key === 'Enter') denetimFiltreUygula(); });
 }
 function denetimFiltreUygula() {
   denetimFiltre.action = $('#d-action').value.trim();
@@ -942,20 +1233,21 @@ function denetimFiltreUygula() {
 }
 async function denetimIndir(format) {
   const p = new URLSearchParams({format});
-  Object.entries(denetimFiltre).forEach(([k, v]) => { if (v) p.set(k, k === 'date_to' ? '' : v); });
+  if (denetimFiltre.action) p.set('action', denetimFiltre.action);
+  if (denetimFiltre.date_from) p.set('date_from', denetimFiltre.date_from);
+  if (denetimFiltre.date_to) p.set('date_to', denetimFiltre.date_to);
   try {
     const y = await fetch('/api/admin/audit-logs/export?' + p.toString(), {credentials: 'same-origin'});
     if (!y.ok) throw new Error('Dışa aktarma başarısız');
-    const blob = await y.blob();
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'denetim.' + format; a.click(); URL.revokeObjectURL(a.href);
+    indirBlob(await y.blob(), 'denetim.' + format);
   } catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ ayarlar */
+/* ================================================================== ayarlar */
 let ayarSekme = 'moduller';
 async function ayarlarCiz() {
   const sekmeler = [['moduller', 'Modüller'], ['sla', 'SLA'], ['saklama', 'Saklama'], ['api', 'API anahtarları'], ['webhook', 'Webhook']];
-  $('#icerik').innerHTML = `<div class="sekme">${sekmeler.map(([k, v]) => `<button class="${ayarSekme === k ? 'secili' : ''}" onclick="ayarSekme='${k}';ayarlarCiz()">${v}</button>`).join('')}</div><div id="ayar-alan">Yükleniyor…</div>`;
+  $('#icerik').innerHTML = `<div class="sekme">${sekmeler.map(([k, v]) => `<button class="${ayarSekme === k ? 'secili' : ''}" onclick="ayarSekme='${k}';ayarlarCiz()">${v}</button>`).join('')}</div><div id="ayar-alan"><div class="yukleniyor">Yükleniyor…</div></div>`;
   try {
     if (ayarSekme === 'moduller') await ayarModuller();
     else if (ayarSekme === 'sla') await ayarSla();
@@ -967,15 +1259,15 @@ async function ayarlarCiz() {
 async function ayarModuller() {
   const d = await api('/api/modules');
   const satirlar = d.moduller.map(m => `<tr>
-      <td><strong>${esc(m.baslik || m.ad)}</strong><div class="kucuk-yazi soluk">${esc(m.aciklama)}</div></td>
+      <td><div class="hucre-ana">${esc(m.baslik || m.ad)}</div><div class="hucre-alt">${esc(m.aciklama)}</div></td>
       <td class="kucuk-yazi">${esc(m.kategori)}</td>
       <td class="kucuk-yazi">${m.pasif ? 'Pasif' : m.kapsam_gerekli ? 'Kapsam gerekli' : 'Standart'}</td>
       <td><input type="checkbox" data-modul-acik="${m.ad}" style="width:auto" ${m.acik ? 'checked' : ''}></td>
       <td><input type="number" data-modul-oncelik="${m.ad}" value="${m.oncelik}" min="0" max="1000" style="width:80px"></td></tr>`).join('');
-  $('#ayar-alan').innerHTML = `<div class="kart"><h3>Modüller</h3>
-    <p class="kucuk-yazi soluk" style="margin-top:0">Küçük öncelik değeri önce çalışır. Değişiklikler bir sonraki taramada geçerli olur.</p>
-    <div class="tablo-sar"><table><thead><tr><th>Modül</th><th>Kategori</th><th>Tür</th><th>Açık</th><th>Öncelik</th></tr></thead><tbody>${satirlar}</tbody></table></div>
-    <div style="margin-top:14px"><button class="btn" onclick="modulAyarlariKaydet()">Ayarları kaydet</button></div></div>`;
+  $('#ayar-alan').innerHTML = `<div class="kart">
+    <div class="kart-bas"><h3>Modüller (${d.moduller.length})</h3><button class="btn" onclick="modulAyarlariKaydet()">Ayarları kaydet</button></div>
+    <p class="kucuk-yazi soluk" style="margin:0 0 12px">Küçük öncelik değeri önce çalışır. Değişiklikler bir sonraki taramada geçerli olur.</p>
+    <div class="tablo-sar"><table><thead><tr><th>Modül</th><th>Kategori</th><th>Tür</th><th>Açık</th><th>Öncelik</th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 async function modulAyarlariKaydet() {
   const acik = {}, oncelik = {};
@@ -988,11 +1280,11 @@ async function ayarSla() {
   const d = await api('/api/admin/sla-policies');
   const harita = Object.fromEntries(d.politikalar.map(p => [p.severity, p.resolution_hours]));
   const satirlar = Object.keys(ONEM_AD).map(o => `<tr><td>${onemRozet(o)}</td>
-    <td><input type="number" min="1" max="8760" id="sla-${o}" value="${harita[o] || 72}" style="width:110px"> saat</td>
-    <td style="text-align:right"><button class="btn kucuk" onclick="slaKaydet('${o}')">Kaydet</button></td></tr>`).join('');
+    <td><input type="number" min="1" max="8760" id="sla-${o}" value="${harita[o] || 72}" style="width:110px"> <span class="kucuk-yazi soluk">saat</span></td>
+    <td class="sag-hiza"><button class="btn kucuk" onclick="slaKaydet('${o}')">Kaydet</button></td></tr>`).join('');
   $('#ayar-alan').innerHTML = `<div class="kart"><h3>SLA politikaları</h3>
-    <p class="kucuk-yazi soluk" style="margin-top:0">Yeni bulgular için çözüm süresi hedefi. Süre aşılınca bulgu “SLA ihlali” olarak işaretlenir.</p>
-    <table><thead><tr><th>Önem</th><th>Çözüm süresi</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div>`;
+    <p class="kucuk-yazi soluk" style="margin:0 0 12px">Yeni bulgular için çözüm süresi hedefi. Süre aşılınca bulgu “SLA ihlali” olarak işaretlenir.</p>
+    <div class="tablo-sar"><table><thead><tr><th>Önem</th><th>Çözüm süresi</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 async function slaKaydet(onem) {
   try { await api('/api/admin/sla-policies', {method: 'PUT', body: {severity: onem, resolution_hours: parseInt($('#sla-' + onem).value, 10)}}); bildir('SLA güncellendi'); }
@@ -1001,12 +1293,12 @@ async function slaKaydet(onem) {
 async function ayarSaklama() {
   const d = await api('/api/admin/retention-policies');
   const harita = Object.fromEntries(d.politikalar.map(p => [p.data_type, p.retention_days]));
-  const satir = (tur, ad) => `<tr><td>${ad}</td><td><input type="number" min="1" max="3650" id="sak-${tur}" value="${harita[tur] || 90}" style="width:110px"> gün</td>
-    <td style="text-align:right"><button class="btn kucuk" onclick="saklamaKaydet('${tur}')">Kaydet</button></td></tr>`;
+  const satir = (tur, ad) => `<tr><td>${ad}</td><td><input type="number" min="1" max="3650" id="sak-${tur}" value="${harita[tur] || 90}" style="width:110px"> <span class="kucuk-yazi soluk">gün</span></td>
+    <td class="sag-hiza"><button class="btn kucuk" onclick="saklamaKaydet('${tur}')">Kaydet</button></td></tr>`;
   $('#ayar-alan').innerHTML = `<div class="kart"><h3>Veri saklama politikaları</h3>
-    <p class="kucuk-yazi soluk" style="margin-top:0">Süresi dolan kanıt ve raporlar saatlik temizlik işiyle silinir. Yasal tutma işaretli kanıtlar korunur.</p>
-    <table><thead><tr><th>Veri türü</th><th>Saklama süresi</th><th></th></tr></thead><tbody>
-      ${satir('evidence', 'Kanıtlar')}${satir('reports', 'Raporlar')}</tbody></table></div>`;
+    <p class="kucuk-yazi soluk" style="margin:0 0 12px">Süresi dolan kanıt ve raporlar saatlik temizlik işiyle silinir. Yasal tutma işaretli kanıtlar korunur.</p>
+    <div class="tablo-sar"><table><thead><tr><th>Veri türü</th><th>Saklama süresi</th><th></th></tr></thead><tbody>
+      ${satir('evidence', 'Kanıtlar')}${satir('reports', 'Raporlar')}</tbody></table></div></div>`;
 }
 async function saklamaKaydet(tur) {
   try { await api('/api/admin/retention-policies', {method: 'PUT', body: {data_type: tur, retention_days: parseInt($('#sak-' + tur).value, 10), legal_hold_override: true}}); bildir('Saklama süresi güncellendi'); }
@@ -1015,15 +1307,15 @@ async function saklamaKaydet(tur) {
 async function ayarApi() {
   const d = await api('/api/admin/api-keys');
   const satirlar = d.anahtarlar.length ? d.anahtarlar.map(k => `<tr>
-      <td><strong>${esc(k.name || '—')}</strong><div class="kucuk-yazi soluk">${esc(k.key_prefix)}…</div></td>
+      <td><div class="hucre-ana">${esc(k.name || '—')}</div><div class="hucre-alt">${esc(k.key_prefix)}…</div></td>
       <td class="kucuk-yazi">${esc((k.permissions || []).join(', ') || '—')}</td>
       <td>${k.is_active ? rozet('Aktif', 'tamam') : rozet('İptal', 'hata')}</td>
       <td class="kucuk-yazi soluk">${k.expires_at ? tarih(k.expires_at) : 'süresiz'}</td>
-      <td style="text-align:right">${k.is_active ? `<button class="btn kucuk tehlike" onclick="apiAnahtarIptal('${k.id}')">İptal</button>` : ''}</td></tr>`).join('')
-    : '<tr><td colspan="5" class="bos">API anahtarı yok.</td></tr>';
-  $('#ayar-alan').innerHTML = `<div class="kart"><div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">API anahtarları</h3><button class="btn" onclick="apiAnahtarModal()">+ Yeni anahtar</button></div>
-    <p class="kucuk-yazi soluk" style="margin-top:0">İsteklerde <code>X-API-Key: vk_…</code> başlığıyla kullanılır. Anahtar yalnızca oluşturulurken bir kez gösterilir.</p>
+      <td class="sag-hiza">${k.is_active ? `<button class="btn kucuk tehlike" onclick="apiAnahtarIptal('${k.id}')">İptal</button>` : ''}</td></tr>`).join('')
+    : bosSatir(5, 'API anahtarı yok.');
+  $('#ayar-alan').innerHTML = `<div class="kart">
+    <div class="kart-bas"><h3>API anahtarları</h3><button class="btn" onclick="apiAnahtarModal()">${IKONLAR.arti} Yeni anahtar</button></div>
+    <p class="kucuk-yazi soluk" style="margin:0 0 12px">İsteklerde <code>X-API-Key: vk_…</code> başlığıyla kullanılır. Anahtar yalnızca oluşturulurken bir kez gösterilir.</p>
     <div class="tablo-sar"><table><thead><tr><th>Ad</th><th>İzinler</th><th>Durum</th><th>Bitiş</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 function apiAnahtarModal() {
@@ -1036,14 +1328,16 @@ function apiAnahtarModal() {
     ayarApi();
     modalKapat();
     $('#modal-kok').innerHTML = `<div class="perde" onclick="modalKapat(event)"><div class="kutu" onclick="event.stopPropagation()">
-      <h3>API anahtarı oluşturuldu</h3><p class="kucuk-yazi soluk">Bu anahtarı şimdi kopyalayın; bir daha gösterilmeyecek.</p>
-      <pre class="kanit" style="user-select:all">${esc(y.anahtar)}</pre>
+      <div class="kutu-bas"><h3>API anahtarı oluşturuldu</h3><button type="button" class="kutu-kapat" onclick="modalKapat()">${IKONLAR.kapat}</button></div>
+      <p class="kucuk-yazi soluk" style="margin:0 0 8px">Bu anahtarı şimdi kopyalayın; bir daha gösterilmeyecek.</p>
+      <div class="kanit-kutu" style="user-select:all">${esc(y.anahtar)}</div>
       <div class="modal-alt"><button class="btn" onclick="modalKapat()">Kopyaladım</button></div></div></div>`;
-  });
+  }, false, 'Oluştur');
 }
 async function apiAnahtarIptal(id) {
   if (!confirm('Anahtar iptal edilsin mi?')) return;
-  await api('/api/admin/api-keys/' + id, {method: 'DELETE'}); bildir('Anahtar iptal edildi'); ayarApi();
+  try { await api('/api/admin/api-keys/' + id, {method: 'DELETE'}); bildir('Anahtar iptal edildi'); ayarApi(); }
+  catch (h) { bildir(h.message, 'hata'); }
 }
 async function ayarWebhook() {
   const d = await api('/api/webhooks');
@@ -1051,13 +1345,13 @@ async function ayarWebhook() {
       <td class="tek-satir" style="max-width:280px" title="${esc(w.url)}">${esc(w.url)}</td>
       <td class="kucuk-yazi">${esc((w.events || []).join(', ') || 'tüm olaylar')}</td>
       <td>${w.is_active ? rozet('Aktif', 'tamam') : rozet('Kapalı', 'bilgi')}</td>
-      <td style="text-align:right"><div class="dugme-grubu" style="justify-content:flex-end">
+      <td class="sag-hiza"><div class="dugme-grubu" style="justify-content:flex-end">
         <button class="btn kucuk ikincil" onclick="webhookTest('${w.id}')">Test</button>
         <button class="btn kucuk tehlike" onclick="webhookSil('${w.id}')">Sil</button></div></td></tr>`).join('')
-    : '<tr><td colspan="4" class="bos">Webhook yok.</td></tr>';
-  $('#ayar-alan').innerHTML = `<div class="kart"><div class="dugme-grubu" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">Webhook'lar</h3><button class="btn" onclick="webhookModal()">+ Yeni webhook</button></div>
-    <p class="kucuk-yazi soluk" style="margin-top:0">Olaylar: finding.created, scan.completed, scan.error, retest.completed. Gövde HMAC-SHA256 ile imzalanır: <code>X-Vektor-Signature</code>.</p>
+    : bosSatir(4, 'Webhook yok.');
+  $('#ayar-alan').innerHTML = `<div class="kart">
+    <div class="kart-bas"><h3>Webhook'lar</h3><button class="btn" onclick="webhookModal()">${IKONLAR.arti} Yeni webhook</button></div>
+    <p class="kucuk-yazi soluk" style="margin:0 0 12px">Olaylar: finding.created, scan.completed, scan.error, retest.completed. Gövde HMAC-SHA256 ile imzalanır: <code>X-Vektor-Signature</code>.</p>
     <div class="tablo-sar"><table><thead><tr><th>Adres</th><th>Olaylar</th><th>Durum</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div></div>`;
 }
 function webhookModal() {
@@ -1066,8 +1360,8 @@ function webhookModal() {
     <label>Gizli anahtar (boşsa otomatik üretilir)</label><input name="secret">`, async f => {
     const y = await api('/api/webhooks', {method: 'POST', body: {url: f.get('url'), events: String(f.get('events') || '').split(',').map(s => s.trim()).filter(Boolean), secret: f.get('secret')}});
     bildir('Webhook oluşturuldu'); ayarWebhook();
-    if (y.secret) modal('Webhook gizli anahtarı', `<pre class="kanit" style="user-select:all">${esc(y.secret)}</pre>`, async () => {});
-  });
+    if (y.secret) modal('Webhook gizli anahtarı', `<p class="kucuk-yazi soluk" style="margin:0 0 8px">Bu anahtarı şimdi kaydedin.</p><div class="kanit-kutu" style="user-select:all">${esc(y.secret)}</div>`, async () => {}, false, 'Kopyaladım');
+  }, false, 'Oluştur');
 }
 async function webhookTest(id) {
   try { const y = await api('/api/webhooks/' + id + '/test', {method: 'POST'}); bildir(y.basarili ? 'Test isteği başarıyla gitti' : ('Test başarısız: ' + (y.hata || ('HTTP ' + y.durum))), y.basarili ? 'ok' : 'hata'); }
@@ -1075,61 +1369,63 @@ async function webhookTest(id) {
 }
 async function webhookSil(id) {
   if (!confirm('Webhook silinsin mi?')) return;
-  await api('/api/webhooks/' + id, {method: 'DELETE'}); bildir('Webhook silindi'); ayarWebhook();
+  try { await api('/api/webhooks/' + id, {method: 'DELETE'}); bildir('Webhook silindi'); ayarWebhook(); }
+  catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ hesap */
+/* ================================================================== hesap */
 async function hesapCiz() {
   const [me, oturumlar] = await Promise.all([api('/api/auth/me'), api('/api/auth/sessions')]);
   const oSatir = oturumlar.oturumlar.length ? oturumlar.oturumlar.map(o => `<tr>
       <td class="kucuk-yazi">${esc(o.device || '—')}</td><td class="kucuk-yazi soluk">${esc(o.ip || '')}</td>
       <td class="kucuk-yazi soluk">${tarih(o.created_at)}</td>
-      <td style="text-align:right"><button class="btn kucuk tehlike" onclick="oturumIptal('${o.id}')">İptal et</button></td></tr>`).join('')
-    : '<tr><td colspan="4" class="bos">Aktif oturum yok.</td></tr>';
+      <td class="sag-hiza"><button class="btn kucuk tehlike" onclick="oturumIptal('${o.id}')">İptal et</button></td></tr>`).join('')
+    : bosSatir(4, 'Aktif oturum yok.');
   $('#icerik').innerHTML = `
     <div class="grid g2">
       <div class="kart"><h3>Hesap bilgisi</h3>
-        <p><strong>${esc(me.full_name || me.email)}</strong><br><span class="soluk kucuk-yazi">${esc(me.email)} • ${esc(ROL_AD[me.role] || me.role)}</span></p>
+        <p style="margin:0 0 14px"><strong>${esc(me.full_name || me.email)}</strong><br><span class="soluk kucuk-yazi">${esc(me.email)} • ${esc(ROL_AD[me.role] || me.role)}</span></p>
         <form onsubmit="sifreDegistir(event)">
-          <label>Mevcut şifre</label><input type="password" name="eski" required>
-          <label>Yeni şifre</label><input type="password" name="yeni" required minlength="8" placeholder="En az 8 karakter, harf ve rakam">
-          <button class="btn kucuk" type="submit" style="margin-top:10px">Şifreyi değiştir</button></form>
+          <label>Mevcut şifre</label><input type="password" name="eski" required autocomplete="current-password">
+          <label>Yeni şifre</label><input type="password" name="yeni" required minlength="8" autocomplete="new-password" placeholder="En az 8 karakter, harf ve rakam">
+          <button class="btn" type="submit" style="margin-top:14px">Şifreyi değiştir</button></form>
       </div>
       <div class="kart"><h3>İki adımlı doğrulama (2FA)</h3>
-        <p>Durum: ${me.totp_enabled ? rozet('Açık', 'tamam') : rozet('Kapalı', 'bilgi')}</p>
+        <p style="margin:0 0 10px">Durum: ${me.totp_enabled ? rozet('Açık', 'tamam') : rozet('Kapalı', 'bilgi')}</p>
         ${me.totp_enabled
           ? `<p class="kucuk-yazi soluk">2FA açıkken girişte uygulamanızdaki 6 haneli kod veya yedek kod istenir.</p>
              <form onsubmit="totpKapat(event)"><label>Şifre</label><input type="password" name="password" required>
              <label>Doğrulama kodu</label><input name="code" required inputmode="numeric">
-             <button class="btn kucuk tehlike" type="submit" style="margin-top:10px">2FA'yı kapat</button></form>`
+             <button class="btn tehlike" type="submit" style="margin-top:14px">2FA'yı kapat</button></form>`
           : `<p class="kucuk-yazi soluk">Kimlik avına ve şifre çalınmasına karşı girişi tek kullanımlık kodla koruyun.</p>
              <button class="btn" onclick="totpKur()">2FA'yı aç</button>`}
       </div>
-      <div class="kart" style="grid-column:1/-1"><h3>Oturumlar</h3>
-        <div class="tablo-sar"><table><thead><tr><th>Cihaz</th><th>IP</th><th>Başlangıç</th><th></th></tr></thead><tbody>${oSatir}</tbody></table></div>
-        <p class="kucuk-yazi soluk" style="margin:10px 0 0"><a href="#" onclick="tumOturumIptal();return false">Tüm cihazlardan çıkış yap</a></p></div>
+      <div class="kart" style="grid-column:1/-1"><div class="kart-bas"><h3>Oturumlar</h3><button class="btn kucuk tehlike" onclick="tumOturumIptal()">Tüm cihazlardan çıkış yap</button></div>
+        <div class="tablo-sar"><table><thead><tr><th>Cihaz</th><th>IP</th><th>Başlangıç</th><th></th></tr></thead><tbody>${oSatir}</tbody></table></div></div>
     </div>`;
 }
 async function sifreDegistir(ev) {
   ev.preventDefault();
   const f = new FormData(ev.target);
-  try { await api('/api/auth/change-password', {method: 'POST', body: {eski_sifre: f.get('eski'), yeni_sifre: f.get('yeni')}}); ev.target.reset(); bildir('Şifre değiştirildi'); }
+  try { await api('/api/auth/change-password', {method: 'POST', body: {eski_sifre: f.get('eski'), yeni_sifre: f.get('yeni')}}); ev.target.reset(); bildir('Şifre değiştirildi; diğer oturumlar kapatıldı'); }
   catch (h) { bildir(h.message, 'hata'); }
 }
 async function totpKur() {
   try {
     const y = await api('/api/auth/2fa/setup', {method: 'POST'});
-    modal('2FA kurulumu', `<p class="kucuk-yazi soluk">Gizli anahtarı kimlik doğrulama uygulamanıza (Google Authenticator, Aegis vb.) ekleyin.</p>
-      <label>Gizli anahtar</label><pre class="kanit" style="user-select:all">${esc(y.secret)}</pre>
-      <label>Bağlantı adresi</label><pre class="kanit" style="user-select:all;font-size:11px">${esc(y.otpauth_uri)}</pre>
+    modal('2FA kurulumu', `<p class="kucuk-yazi soluk" style="margin:0 0 6px">Gizli anahtarı kimlik doğrulama uygulamanıza (Google Authenticator, Aegis vb.) ekleyin.</p>
+      <label>Gizli anahtar</label><div class="kanit-kutu" style="user-select:all">${esc(y.secret)}</div>
+      <label>Bağlantı adresi</label><div class="kanit-kutu" style="user-select:all;font-size:11px">${esc(y.otpauth_uri)}</div>
       <label>Uygulamadaki 6 haneli kod</label><input name="code" required inputmode="numeric">`, async f => {
       const v = await api('/api/auth/2fa/verify', {method: 'POST', body: {code: f.get('code')}});
       hesapCiz();
-      modalKapat(); $('#modal-kok').innerHTML = `<div class="perde" onclick="modalKapat(event)"><div class="kutu" onclick="event.stopPropagation()">
-        <h3>2FA açıldı — yedek kodlar</h3><p class="kucuk-yazi soluk">Bu kodları güvenli bir yerde saklayın. Telefonunuza erişemezseniz her kod bir kez kullanılabilir.</p>
-        <pre class="kanit" style="user-select:all">${v.yedek_kodlar.map(esc).join('<br>')}</pre>
+      modalKapat();
+      $('#modal-kok').innerHTML = `<div class="perde" onclick="modalKapat(event)"><div class="kutu" onclick="event.stopPropagation()">
+        <div class="kutu-bas"><h3>2FA açıldı — yedek kodlar</h3><button type="button" class="kutu-kapat" onclick="modalKapat()">${IKONLAR.kapat}</button></div>
+        <p class="kucuk-yazi soluk" style="margin:0 0 8px">Bu kodları güvenli bir yerde saklayın. Telefonunuza erişemezseniz her kod bir kez kullanılabilir.</p>
+        <div class="kanit-kutu" style="user-select:all">${v.yedek_kodlar.map(esc).join('<br>')}</div>
         <div class="modal-alt"><button class="btn" onclick="modalKapat()">Kaydettim</button></div></div></div>`;
-    });
+    }, false, 'Doğrula');
   } catch (h) { bildir(h.message, 'hata'); }
 }
 async function totpKapat(ev) {
@@ -1148,8 +1444,15 @@ async function tumOturumIptal() {
   catch (h) { bildir(h.message, 'hata'); }
 }
 
-/* ------------------------------------------------------------------ başlangıç */
+/* ================================================================== başlangıç */
 $('#giris-form').addEventListener('submit', girisYap);
+$('#sifre-goster').addEventListener('click', () => {
+  const alan = $('#g-sifre');
+  const acik = alan.type === 'text';
+  alan.type = acik ? 'password' : 'text';
+  $('#sifre-goster').title = acik ? 'Şifreyi göster' : 'Şifreyi gizle';
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if ($('#modal-kok').innerHTML) modalKapat(); else if ($('#yan').classList.contains('acik')) yanKapat(); } });
 (async function basla() {
   try {
     ben = await api('/api/auth/me');

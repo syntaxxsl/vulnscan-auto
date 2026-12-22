@@ -89,7 +89,7 @@ def _simdi() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def erisim_tokeni_uret(kullanici, ayar) -> tuple[str, str]:
+def erisim_tokeni_uret(kullanici, ayar, oturum_jti: str | None = None) -> tuple[str, str]:
     jti = uuid.uuid4().hex
     simdi = _simdi()
     govde = {
@@ -98,6 +98,7 @@ def erisim_tokeni_uret(kullanici, ayar) -> tuple[str, str]:
         "rol": kullanici.role,
         "tip": "erisim",
         "jti": jti,
+        "sid": oturum_jti,
         "iat": simdi,
         "exp": simdi + timedelta(minutes=ayar.erisim_dakika),
     }

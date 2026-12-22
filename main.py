@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import os
 import time
@@ -18,6 +19,7 @@ from vektor.api_ek import router as ek_router
 from vektor.api_islem import router as islem_router
 from vektor.ayar import KOK, yukle
 from vektor.db import (
+    ActiveSession,
     Finding,
     Scan,
     Target,
@@ -25,6 +27,7 @@ from vektor.db import (
     motor_olustur,
     oturum_fabrikasi,
     tablolari_kur,
+    simdi,
 )
 from vektor.guvenlik import KimlikHatasi, token_coz
 from vektor.kurulum import baslangic_kur
@@ -87,23 +90,63 @@ app.include_router(islem_router)
 app.include_router(ek_router)
 
 
-# ------------------------------------------------------------------ basit hız sınırı
+# ------------------------------------------------------------------ güvenlik başlıkları
+
+GUVENLIK_BASLIKLARI = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; "
+        "base-uri 'self'; form-action 'self'"
+    ),
+}
+
+
+def _istek_https(request: Request) -> bool:
+    if request.url.scheme == "https":
+        return True
+    return request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https"
+
+
+@app.middleware("http")
+async def guvenlik_basliklari(request: Request, call_next):
+    yanit = await call_next(request)
+    for ad, deger in GUVENLIK_BASLIKLARI.items():
+        yanit.headers.setdefault(ad, deger)
+    if _istek_https(request):
+        yanit.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return yanit
+
+
+# ------------------------------------------------------------------ hız sınırı
 
 _hiz: dict[str, list[float]] = {}
 _hiz_kilit = asyncio.Lock()
 HIZ_LIMIT = int(os.environ.get("VEKTOR_API_HIZ_LIMIT", "1000"))
+GIRIS_HIZ_LIMIT = int(os.environ.get("VEKTOR_GIRIS_HIZ_LIMIT", "120"))
 
 
 @app.middleware("http")
 async def hiz_siniri(request: Request, call_next):
-    if request.url.path.startswith("/api/") and request.url.path not in ("/api/auth/login",):
-        anahtar = request.headers.get("x-api-key") or request.headers.get("authorization") or (
-            request.client.host if request.client else "?"
-        )
+    if request.url.path.startswith("/api/"):
         an = time.monotonic()
+        ip = request.client.host if request.client else "?"
+        if request.url.path == "/api/auth/login":
+            anahtar, sinir = "giris|" + ip, GIRIS_HIZ_LIMIT
+        else:
+            ham = request.headers.get("x-api-key") or request.headers.get("authorization") or ip
+            anahtar = "api|" + (ip if ham == ip else hashlib.sha256(ham.encode("utf-8")).hexdigest()[:16])
+            sinir = HIZ_LIMIT
         async with _hiz_kilit:
+            if len(_hiz) > 3000:
+                temiz = {k: v for k, v in _hiz.items() if v and an - v[-1] < 60}
+                _hiz.clear()
+                _hiz.update(temiz)
             pencere = [t for t in _hiz.get(anahtar, []) if an - t < 60]
-            if len(pencere) >= HIZ_LIMIT:
+            if len(pencere) >= sinir:
                 _hiz[anahtar] = pencere
                 return JSONResponse({"detail": "İstek sınırı aşıldı; bir dakika sonra deneyin"}, status_code=429)
             pencere.append(an)
@@ -148,7 +191,7 @@ def metrikler(request: Request):
 
 def _ws_yetki(request_oturum, kullanici, kanal: str) -> bool:
     if kanal == "system":
-        return True
+        return kullanici.role == "admin"
     if kanal.startswith("user:"):
         return kanal == f"user:{kullanici.id}" or kullanici.role == "admin"
     if kanal.startswith("scan:"):
@@ -176,6 +219,13 @@ async def ws_ucu(ws: WebSocket, kanal: str = "system"):
     with ws.app.state.fabrika() as oturum:
         kullanici = oturum.get(User, govde.get("sub"))
         if not kullanici or not kullanici.is_active or kullanici.deleted_at:
+            await ws.close(code=1008)
+            return
+        oturum_kaydi = None
+        if govde.get("sid"):
+            oturum_kaydi = oturum.query(ActiveSession).filter(ActiveSession.jti == govde.get("sid")).first()
+        if (not oturum_kaydi or oturum_kaydi.revoked_at or oturum_kaydi.expires_at <= simdi()
+                or oturum_kaydi.user_id != kullanici.id):
             await ws.close(code=1008)
             return
         if not _ws_yetki(oturum, kullanici, kanal):

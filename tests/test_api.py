@@ -32,10 +32,30 @@ def test_saglik_ve_giris_akisi(istemci):
 
     oturumlar = istemci.get("/api/auth/sessions").json()["oturumlar"]
     assert len(oturumlar) == 1  # rotasyon sonrası yalnızca yeni oturum etkin
-    istemci.delete(f"/api/auth/sessions/{oturumlar[0]['id']}")
-    assert istemci.get("/api/auth/sessions").json()["oturumlar"] == []
+    assert istemci.delete(f"/api/auth/sessions/{oturumlar[0]['id']}").status_code == 200
+    # oturumu iptal edilen erişim tokenı anında geçersiz olur (oturum listesi de 401 döner)
+    assert istemci.get("/api/auth/me").status_code == 401
+    assert istemci.get("/api/auth/sessions").status_code == 401
+    giris_yap(istemci)
     assert istemci.post("/api/auth/logout", json={}).status_code == 200
     assert istemci.get("/api/auth/me").status_code == 401
+
+
+def test_guvenlik_basliklari_ve_giris_kilidi(istemci):
+    yanit = istemci.get("/health")
+    assert yanit.headers.get("x-content-type-options") == "nosniff"
+    assert yanit.headers.get("x-frame-options") == "DENY"
+    assert "default-src 'self'" in yanit.headers.get("content-security-policy", "")
+    assert yanit.headers.get("referrer-policy")
+    sayfa = istemci.get("/")
+    assert "frame-ancestors 'none'" in sayfa.headers.get("content-security-policy", "")
+
+    # aynı IP + e-posta için 5 hatalı denemeden sonra geçici kilit (429)
+    for _ in range(5):
+        hatali = istemci.post("/api/auth/login", json={"email": "kilit@test.local", "password": "yanlis"})
+        assert hatali.status_code == 401
+    kilitli = istemci.post("/api/auth/login", json={"email": "kilit@test.local", "password": "yanlis"})
+    assert kilitli.status_code == 429
 
 
 def test_2fa_kurulum_giris_ve_kapatma(istemci):
@@ -318,13 +338,34 @@ def test_websocket_yetki_ve_mesaj(istemci, sahte_hedef):
         assert mesaj["tip"] == "bagli"
     tarama_bekle(istemci, tarama["id"])
 
+    # admin olmayan kullanıcı "system" kanalına bağlanamaz (kiracı verisi sızmaz)
+    assert istemci.post("/api/users", json={
+        "email": "wsizleyici@test.local", "password": "Izle!2345", "role": "viewer"
+    }).status_code == 201
+    istemci.post("/api/auth/logout", json={})
+    izleyici = giris_yap(istemci, "wsizleyici@test.local", "Izle!2345")
+    try:
+        with istemci.websocket_connect(f"/ws?kanal=system&token={izleyici['access_token']}") as ws:
+            ws.receive_json()
+    except WebSocketDisconnect:
+        pass
+    else:
+        raise AssertionError("Admin olmayan kullanıcı system kanalına bağlanamamalıydı")
+
 
 def test_oturum_ve_sifre_degistirme(istemci):
     giris_yap(istemci)
     assert istemci.post("/api/auth/change-password", json={"eski_sifre": "yanlis", "yeni_sifre": "Yeni!2345"}).status_code == 400
     assert istemci.post("/api/auth/change-password", json={"eski_sifre": "Test!2345", "yeni_sifre": "kisa"}).status_code == 400
+    # ikinci bir oturum aç; çerezdeki oturum farklı olsun diye tekrar giriş yap
+    diger_token = istemci.post("/api/auth/login", json={"email": "admin@test.local", "password": "Test!2345"}).json()["access_token"]
+    giris_yap(istemci)
+    assert istemci.get("/api/auth/me", headers={"Authorization": f"Bearer {diger_token}"}).status_code == 200
     assert istemci.post("/api/auth/change-password", json={"eski_sifre": "Test!2345", "yeni_sifre": "Yeni!2345"}).status_code == 200
+    # diğer oturumun erişim tokenı anında geçersiz, mevcut oturum açık kalır
+    assert istemci.get("/api/auth/me", headers={"Authorization": f"Bearer {diger_token}"}).status_code == 401
+    assert istemci.get("/api/auth/me").status_code == 200
     assert istemci.delete("/api/auth/sessions").json()["sayi"] >= 1
-    istemci.post("/api/auth/logout", json={})
+    assert istemci.get("/api/auth/me").status_code == 401
     assert istemci.post("/api/auth/login", json={"email": "admin@test.local", "password": "Test!2345"}).status_code == 401
     assert istemci.post("/api/auth/login", json={"email": "admin@test.local", "password": "Yeni!2345"}).status_code == 200
