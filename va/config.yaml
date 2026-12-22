@@ -1,0 +1,14 @@
+# Vektör varsayılan ayarları. Gizli değerler ortam değişkenlerinden gelir.
+tarama:
+  eszamanli_limit: 5          # aynı anda çalışacak modül sayısı
+  modul_zaman_asimi: 30       # modül başına saniye
+  istek_zaman_asimi: 10       # tek HTTP isteği için saniye
+  en_cok_hedef: 20            # tek taramada en çok hedef
+  deneme_sayisi: 2            # geçici hatalarda deneme
+  portlar: [21, 22, 80, 443, 3306, 5432, 6379, 8080, 8443, 2375, 10250]
+  alt_alan_kelime_listesi: [www, mail, dev, staging, test, admin, api, vpn, intranet]
+
+guvenlik:
+  ozel_ag_izin: false         # true ise özel/yerel IP'ler taranabilir (SSRF koruması kapanır)
+  oturum_dakika: 15
+  yenileme_gun: 7
