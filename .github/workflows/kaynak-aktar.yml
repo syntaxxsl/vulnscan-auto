@@ -15,7 +15,10 @@ jobs:
       - name: Indir ve ac
         run: |
           set -e
-          curl -fsSL -o /tmp/vektor.tar.gz "https://tmpfiles.org/dl/wBA74VA7vU6A/vektor_kaynak.tar.gz"
+          SAYFA=$(curl -fsSL "https://tmpfiles.org/wBA74VA7vU6A/vektor_kaynak.tar.gz")
+          LINK=$(printf '%s' "$SAYFA" | grep -oE 'https://tmpfiles\.org/dl/[^"]+' | head -1)
+          test -n "$LINK"
+          curl -fsSL -o /tmp/vektor.tar.gz "$LINK"
           echo "db26d1828c3f585f41d118732d36a63b  /tmp/vektor.tar.gz" | md5sum -c -
           rm -rf va
           tar -xzf /tmp/vektor.tar.gz -C .
